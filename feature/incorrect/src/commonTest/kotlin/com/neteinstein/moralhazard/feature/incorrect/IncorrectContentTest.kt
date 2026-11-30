@@ -24,6 +24,31 @@ class IncorrectContentTest {
     }
 
     @Test
+    fun holdsTheWholePrintedPack() {
+        val cards = repository.cards()
+        assertEquals((1..272).toList(), cards.map { it.id }.sorted())
+        assertEquals(
+            mapOf(
+                CardType.Situation to 60,
+                CardType.Question to 68,
+                CardType.Jury to 50,
+                CardType.Ranking to 16,
+                CardType.Confession to 38,
+                CardType.Dilemma to 40,
+            ),
+            cards.groupingBy { it.type }.eachCount(),
+        )
+    }
+
+    @Test
+    fun rankingCardsListTheSameItemsInEveryLanguage() {
+        repository.cards().filter { it.type == CardType.Ranking }.forEach { card ->
+            assertTrue('\n' in card.text.pt, "card ${card.id}")
+            assertEquals(card.text.pt.lines().size, card.text.en.lines().size, "card ${card.id}")
+        }
+    }
+
+    @Test
     fun everyTypeHasCards() {
         val types = repository.cards().map { it.type }.toSet()
         assertEquals(CardType.entries.toSet(), types)
