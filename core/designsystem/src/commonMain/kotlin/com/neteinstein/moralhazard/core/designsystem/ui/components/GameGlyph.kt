@@ -12,11 +12,12 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Hand-drawn glyphs for each game. Drawn in code so they scale crisply and theme with [color]. */
-enum class GlyphKind { Fork, Horns, Tombstone }
+enum class GlyphKind { Fork, Horns, Tombstone, Cards }
 
 @Composable
 fun GameGlyph(
@@ -31,6 +32,7 @@ fun GameGlyph(
             GlyphKind.Fork -> drawFork(color, stroke)
             GlyphKind.Horns -> drawHorns(color, stroke)
             GlyphKind.Tombstone -> drawTombstone(color, stroke)
+            GlyphKind.Cards -> drawCards(color, stroke)
         }
     }
 }
@@ -102,4 +104,19 @@ private fun DrawScope.drawTombstone(color: Color, stroke: Stroke) {
         size = Size(w * 0.84f, h * 0.06f),
         cornerRadius = CornerRadius(h * 0.03f),
     )
+}
+
+// Two playing cards fanned out, the front one with a header strip.
+private fun DrawScope.drawCards(color: Color, stroke: Stroke) {
+    val w = size.width
+    val h = size.height
+    val cardSize = Size(w * 0.5f, h * 0.66f)
+    val corner = CornerRadius(w * 0.06f)
+    rotate(degrees = -14f, pivot = Offset(w * 0.36f, h * 0.84f)) {
+        drawRoundRect(color.copy(alpha = 0.45f), Offset(w * 0.14f, h * 0.18f), cardSize, corner, style = stroke)
+    }
+    rotate(degrees = 10f, pivot = Offset(w * 0.62f, h * 0.84f)) {
+        drawRoundRect(color, Offset(w * 0.36f, h * 0.14f), cardSize, corner, style = stroke)
+        drawRoundRect(color, Offset(w * 0.36f, h * 0.14f), Size(cardSize.width, h * 0.14f), corner)
+    }
 }

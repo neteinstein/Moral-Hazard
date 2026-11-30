@@ -1,6 +1,7 @@
 package com.neteinstein.moralhazard.feature.home.ui.screens
 
 import androidx.lifecycle.ViewModel
+import com.neteinstein.moralhazard.core.i18n.Localized
 import com.neteinstein.moralhazard.feature.home.domain.model.GameInfo
 import com.neteinstein.moralhazard.feature.home.domain.usecase.GetHomeFeedUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -8,7 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 data class HomeUiState(
-    val greeting: String = "",
+    val greeting: Localized = Localized(""),
     val games: List<GameInfo> = emptyList(),
 )
 

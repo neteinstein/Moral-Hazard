@@ -25,7 +25,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.neteinstein.moralhazard.core.designsystem.ui.i18n.text
+import com.neteinstein.moralhazard.core.designsystem.ui.theme.MhTheme
 import com.neteinstein.moralhazard.feature.epitaph.domain.model.Epitaph
+import com.neteinstein.moralhazard.feature.epitaph.ui.EpitaphStrings
 
 private val StoneShape = RoundedCornerShape(topStartPercent = 50, topEndPercent = 50, bottomStartPercent = 4, bottomEndPercent = 4)
 
@@ -37,7 +40,7 @@ internal fun Tombstone(epitaph: Epitaph?, carveCount: Int, modifier: Modifier = 
         modifier
             .fillMaxWidth()
             .heightIn(min = 380.dp)
-            .shadow(24.dp, StoneShape, ambientColor = MaterialTheme.colorScheme.tertiary, spotColor = MaterialTheme.colorScheme.tertiary)
+            .shadow(24.dp, StoneShape, ambientColor = MhTheme.accents.teal, spotColor = MhTheme.accents.teal)
             .background(Brush.verticalGradient(listOf(stone, MaterialTheme.colorScheme.surfaceVariant)), StoneShape)
             .border(2.dp, MaterialTheme.colorScheme.outlineVariant, StoneShape)
             .padding(horizontal = 28.dp, vertical = 56.dp),
@@ -53,28 +56,33 @@ internal fun Tombstone(epitaph: Epitaph?, carveCount: Int, modifier: Modifier = 
         ) { (_, shown) ->
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 if (shown == null) {
-                    Text("R.I.P.", style = MaterialTheme.typography.displayMedium, color = engraving.copy(alpha = 0.5f))
+                    Text(EpitaphStrings.Rip.text(), style = MaterialTheme.typography.displayMedium, color = engraving.copy(alpha = 0.5f))
                     Text(
-                        "Enter a name and carve. Nothing personal.",
+                        EpitaphStrings.EmptyHint.text(),
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center,
                         color = engraving.copy(alpha = 0.6f),
                     )
                 } else {
-                    Text(shown.heading, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, color = engraving)
-                    Text(shown.dates.uppercase(), style = MaterialTheme.typography.labelMedium, color = engraving.copy(alpha = 0.7f))
                     Text(
-                        shown.body,
+                        shown.heading.text(),
+                        style = MaterialTheme.typography.headlineSmall,
+                        textAlign = TextAlign.Center,
+                        color = engraving
+                    )
+                    Text(shown.dates.text().uppercase(), style = MaterialTheme.typography.labelMedium, color = engraving.copy(alpha = 0.7f))
+                    Text(
+                        shown.body.text(),
                         style = MaterialTheme.typography.bodyLarge,
                         textAlign = TextAlign.Center,
                         color = engraving.copy(alpha = 0.9f),
                     )
                     Text(
-                        shown.closer,
+                        shown.closer.text(),
                         style = MaterialTheme.typography.titleMedium,
                         fontStyle = FontStyle.Italic,
                         textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.tertiary,
+                        color = MhTheme.accents.teal,
                     )
                 }
             }

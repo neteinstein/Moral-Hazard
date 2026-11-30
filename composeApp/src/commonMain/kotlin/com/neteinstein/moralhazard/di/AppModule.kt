@@ -22,9 +22,16 @@ import com.neteinstein.moralhazard.feature.home.data.StaticGameCatalogRepository
 import com.neteinstein.moralhazard.feature.home.domain.repository.GameCatalogRepository
 import com.neteinstein.moralhazard.feature.home.domain.usecase.GetHomeFeedUseCase
 import com.neteinstein.moralhazard.feature.home.ui.screens.HomeViewModel
+import com.neteinstein.moralhazard.feature.incorrect.data.InMemoryCardRepository
+import com.neteinstein.moralhazard.feature.incorrect.domain.repository.CardRepository
+import com.neteinstein.moralhazard.feature.incorrect.domain.usecase.BuildDeckUseCase
+import com.neteinstein.moralhazard.feature.incorrect.domain.usecase.ScoreboardUseCase
+import com.neteinstein.moralhazard.feature.incorrect.ui.screens.IncorrectViewModel
 import com.neteinstein.moralhazard.feature.settings.data.SettingsPreferencesRepository
 import com.neteinstein.moralhazard.feature.settings.domain.repository.PreferencesRepository
+import com.neteinstein.moralhazard.feature.settings.domain.usecase.ObserveLanguageModeUseCase
 import com.neteinstein.moralhazard.feature.settings.domain.usecase.ObserveThemeModeUseCase
+import com.neteinstein.moralhazard.feature.settings.domain.usecase.SetLanguageModeUseCase
 import com.neteinstein.moralhazard.feature.settings.domain.usecase.SetThemeModeUseCase
 import com.neteinstein.moralhazard.feature.settings.ui.screens.SettingsViewModel
 import com.neteinstein.moralhazard.ui.AppViewModel
@@ -74,9 +81,17 @@ val appModule: Module = module {
     factoryOf(::GenerateEpitaphUseCase)
     viewModelOf(::EpitaphViewModel)
 
+    // Feature: Incorrect Questions
+    singleOf(::InMemoryCardRepository) bind CardRepository::class
+    factoryOf(::BuildDeckUseCase)
+    factoryOf(::ScoreboardUseCase)
+    viewModelOf(::IncorrectViewModel)
+
     // Feature: settings
     singleOf(::SettingsPreferencesRepository) bind PreferencesRepository::class
     factoryOf(::ObserveThemeModeUseCase)
     factoryOf(::SetThemeModeUseCase)
+    factoryOf(::ObserveLanguageModeUseCase)
+    factoryOf(::SetLanguageModeUseCase)
     viewModelOf(::SettingsViewModel)
 }

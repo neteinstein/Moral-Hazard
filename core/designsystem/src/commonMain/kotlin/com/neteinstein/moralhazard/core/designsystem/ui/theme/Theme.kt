@@ -10,64 +10,69 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 internal val DarkColors: ColorScheme = darkColorScheme(
-    primary = Palette.Ember,
-    onPrimary = Palette.DeepBlood,
-    primaryContainer = Palette.Blood,
-    onPrimaryContainer = Palette.Ash,
-    secondary = Palette.Brimstone,
-    onSecondary = Palette.Abyss,
-    secondaryContainer = Palette.Sulfur,
-    onSecondaryContainer = Palette.Ash,
-    tertiary = Palette.Ectoplasm,
-    onTertiary = Palette.Abyss,
-    tertiaryContainer = Palette.Crypt,
-    onTertiaryContainer = Palette.Ash,
-    background = Palette.Abyss,
-    onBackground = Palette.Ash,
-    surface = Palette.Abyss,
-    onSurface = Palette.Ash,
-    surfaceVariant = Palette.Tomb,
-    onSurfaceVariant = Palette.Smoke,
-    surfaceContainerLowest = Palette.Abyss,
-    surfaceContainerLow = Palette.Coffin,
-    surfaceContainer = Palette.Coffin,
-    surfaceContainerHigh = Palette.Tomb,
-    surfaceContainerHighest = Palette.Tomb,
-    outline = Palette.Soot,
-    outlineVariant = Palette.Tomb,
+    primary = Palette.Chalk,
+    onPrimary = Palette.Black,
+    primaryContainer = Palette.Coal,
+    onPrimaryContainer = Palette.Chalk,
+    secondary = Palette.Yellow,
+    onSecondary = Palette.Black,
+    secondaryContainer = Palette.Iron,
+    onSecondaryContainer = Palette.Chalk,
+    tertiary = Palette.Teal,
+    onTertiary = Palette.Black,
+    tertiaryContainer = Palette.Iron,
+    onTertiaryContainer = Palette.Chalk,
+    error = Palette.Red,
+    onError = Palette.Black,
+    background = Palette.Black,
+    onBackground = Palette.Chalk,
+    surface = Palette.Black,
+    onSurface = Palette.Chalk,
+    surfaceVariant = Palette.Coal,
+    onSurfaceVariant = Palette.Fog,
+    surfaceContainerLowest = Palette.Black,
+    surfaceContainerLow = Palette.Night,
+    surfaceContainer = Palette.Graphite,
+    surfaceContainerHigh = Palette.Coal,
+    surfaceContainerHighest = Palette.Iron,
+    outline = Palette.Steel,
+    outlineVariant = Palette.Iron,
 )
 
 internal val LightColors: ColorScheme = lightColorScheme(
-    primary = Palette.Blood,
-    onPrimary = Palette.Parchment,
-    primaryContainer = Palette.Ember,
-    onPrimaryContainer = Palette.DeepBlood,
-    secondary = Palette.Sulfur,
-    onSecondary = Palette.Parchment,
-    secondaryContainer = Palette.Brimstone,
+    primary = Palette.Ink,
+    onPrimary = Palette.White,
+    primaryContainer = Palette.Pebble,
+    onPrimaryContainer = Palette.Ink,
+    secondary = Palette.YellowDeep,
+    onSecondary = Palette.White,
+    secondaryContainer = Palette.Pebble,
     onSecondaryContainer = Palette.Ink,
-    tertiary = Palette.Crypt,
-    onTertiary = Palette.Parchment,
-    tertiaryContainer = Palette.Ectoplasm,
+    tertiary = Palette.TealDeep,
+    onTertiary = Palette.White,
+    tertiaryContainer = Palette.Pebble,
     onTertiaryContainer = Palette.Ink,
-    background = Palette.Parchment,
+    error = Palette.RedDeep,
+    onError = Palette.White,
+    background = Palette.White,
     onBackground = Palette.Ink,
-    surface = Palette.Parchment,
+    surface = Palette.White,
     onSurface = Palette.Ink,
-    surfaceVariant = Palette.Bone,
-    onSurfaceVariant = Palette.Soot,
-    surfaceContainerLowest = Palette.Parchment,
-    surfaceContainerLow = Palette.Vellum,
-    surfaceContainer = Palette.Vellum,
-    surfaceContainerHigh = Palette.Bone,
-    surfaceContainerHighest = Palette.Bone,
-    outline = Palette.Soot,
-    outlineVariant = Palette.Bone,
+    surfaceVariant = Palette.Pebble,
+    onSurfaceVariant = Palette.Slate,
+    surfaceContainerLowest = Palette.White,
+    surfaceContainerLow = Palette.Paper,
+    surfaceContainer = Palette.Paper,
+    surfaceContainerHigh = Palette.Pebble,
+    surfaceContainerHighest = Palette.Concrete,
+    outline = Palette.Slate,
+    outlineVariant = Palette.Concrete,
 )
 
 private val MoralHazardShapes = Shapes(
@@ -79,7 +84,8 @@ private val MoralHazardShapes = Shapes(
 )
 
 /**
- * App theme. Brand colours are deliberate (no dynamic colour): the app's identity is the hellfire palette.
+ * App theme. Brand colours are deliberate (no dynamic colour): black (or white) surfaces with one strong
+ * colour per card type, exposed as [MhTheme.accents].
  * Colour changes animate so light/dark switches cross-fade instead of snapping.
  */
 @Composable
@@ -88,12 +94,14 @@ fun MoralHazardTheme(
     content: @Composable () -> Unit,
 ) {
     val target = if (darkTheme) DarkColors else LightColors
-    MaterialTheme(
-        colorScheme = target.animated(),
-        typography = MoralHazardTypography,
-        shapes = MoralHazardShapes,
-        content = content,
-    )
+    CompositionLocalProvider(LocalMhAccents provides if (darkTheme) DarkAccents else LightAccents) {
+        MaterialTheme(
+            colorScheme = target.animated(),
+            typography = MoralHazardTypography,
+            shapes = MoralHazardShapes,
+            content = content,
+        )
+    }
 }
 
 @Composable

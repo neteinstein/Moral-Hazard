@@ -11,8 +11,10 @@ Kotlin Multiplatform codebase:
 | The Lesser Evil | `:feature:dilemma` | Absurd two-option moral dilemmas; tracks your "corruption" and ends with a verdict. |
 | Deal With the Devil | `:feature:devilsdeal` | Sign or refuse contracts; perks cost soul, hit 0% soul and you score nothing. Best score persisted. |
 | Epitaph Engraver | `:feature:epitaph` | Mad-libs tombstone generator with a carve animation. |
+| Very Incorrect Questions | `:feature:incorrect` | 272-card party game from the author's PDF pack. Phone mode (one phone passed around: players, 12 game modes, timer, show-of-hands tally, scoreboard) and Offline mode (card reader). |
 
-Plus `:feature:home` (game lobby) and `:feature:settings` (light/dark/system theme, persisted).
+Plus `:feature:home` (game lobby) and `:feature:settings` (light/dark/system theme and System/English/Português
+language, both persisted). Everything is in English and Portuguese (see **i18n**).
 
 ## Stack
 
@@ -37,9 +39,12 @@ composeApp/            KMP library: App() root, Navigation 3 host, AppViewModel,
                        (di/AppModule.kt), the platform DI bootstrap (di/InitKoin.kt), iOS
                        MainViewController, Web main(). Produces the iOS framework "ComposeApp" and the
                        wasm web bundle.
-core/designsystem/     Theme (palette, typography, shapes, animated light/dark) + shared components
-                       (EmberBackground, ChoiceCard, HazardMeter, ResultPanel, GameGlyph, MhIcons...).
-feature/<name>/        One module per feature: home, dilemma, devilsdeal, epitaph, settings.
+core/i18n/             Pure Kotlin: AppLanguage + Localized (text in every language). No Compose.
+core/designsystem/     Theme (black palette, MhTheme.accents strip colours, typography, shapes, animated
+                       light/dark), LocalAppLanguage + Localized.text(), shared components (MhBackground,
+                       AccentStrip, ChoiceCard, HazardMeter, ResultPanel, GameGlyph, MhIcons...).
+                       Re-exports core/i18n (api).
+feature/<name>/        One module per feature: home, dilemma, devilsdeal, epitaph, incorrect, settings.
 build-logic/           Included build with convention plugins (moralhazard.kmp.library/compose/feature).
 iosApp/                Hand-authored Xcode project (see Gotchas).
 scripts/               CI helpers and offline-check.sh for sandboxed agents.
@@ -53,7 +58,8 @@ scripts/               CI helpers and offline-check.sh for sandboxed agents.
 - **One module per feature**: features compile in parallel, can't reach into each other (they never
   depend on one another), and keep their domain/data/ui together. `composeApp` is the only module that
   sees all features; it wires navigation and DI.
-- **`core/designsystem`**: the only thing features share. No domain code lives there.
+- **`core/designsystem`** (+ `core/i18n`): the only things features share. No domain code lives there;
+  `core/i18n` is plain Kotlin so domain models may hold `Localized` text.
 
 **Inside every feature module** (commonMain-first, clean architecture):
 
@@ -63,6 +69,7 @@ feature/<name>/src/commonMain/kotlin/com/neteinstein/moralhazard/feature/<name>/
   domain/repository/   Repository interfaces.
   domain/usecase/      Use cases (operator fun invoke). Pure, injectable Random for anything random.
   data/                Repository implementations and data sources (in-memory content, Settings).
+  ui/<Name>Strings.kt  Every UI string of the feature, as `Localized` values (pure Kotlin).
   ui/screens/          <Name>Screen (pulls state from ViewModel) + <Name>Content (stateless) + <Name>ViewModel.
   ui/components/       Feature-private composables.
 feature/<name>/src/commonTest/kotlin/...   Tests for domain/data/ViewModel.
@@ -86,6 +93,23 @@ Android shell in `androidApp`.
   plain method calls (`viewModel.choose(Side.A)`), not event objects.
 - ViewModels depend on **use cases**, use cases on **repository interfaces**.
 - Randomness is always an injected `kotlin.random.Random` so tests can seed it.
+
+### i18n (English + Portuguese)
+- User-facing text is **never** a raw `String` in UI or content: it is a `Localized(en = ..., pt = ...)`
+  (`core/i18n`). Content models (dilemmas, deals, cards...) hold `Localized`; UI copy lives in the feature's
+  `ui/<Name>Strings.kt`; composables render with `.text()` (reads `LocalAppLanguage`).
+- Strings with values are functions returning `Localized` (`fun cardOf(n: Int, total: Int) = Localized(...)`).
+  Names, numbers and brand names can use `Localized("same text")`.
+- The language comes from Settings (`LanguageMode`: System / English / Português); `App.kt` resolves System
+  from `Locale.current` and provides `LocalAppLanguage`. Adding a language = an `AppLanguage` value + a
+  field on `Localized`.
+- Tests assert content is complete (`Localized.isComplete`) in every language.
+
+### Theme
+- Black (dark) or white (light) surfaces; colour comes only from the six strip accents in
+  `MhTheme.accents` (red, blue, violet, orange, teal, yellow), one per card type and reused as each game's
+  accent. Primary buttons are white-on-black (dark) / black-on-white (light). Text on an accent uses
+  `MhTheme.accents.onAccent`.
 
 ### Koin
 - **Every** registration lives in `composeApp/src/commonMain/.../di/AppModule.kt`. Don't add per-platform
@@ -144,11 +168,17 @@ on the JVM with tiny stubs. It does **not** compile Compose UI, Android, iOS or 
 
 ## Content
 
-All game copy (dilemmas, devil's deals, epitaph fragments, greetings) is **original writing authored
-in this repo** — there is no external spec, spreadsheet or design doc it derives from, so there's no
-`docs/` source of truth. The canonical copy is the data layer:
+Game copy for The Lesser Evil, Deal With the Devil, Epitaph Engraver and the lobby is **original writing
+authored in this repo**, in English and Portuguese. The canonical copy is the data layer:
 `feature/*/src/commonMain/.../data/*.kt`. When adding content follow `.claude/skills/add-game-content`.
-Keep the tone: dark, absurd, aimed at the player or at institutions, never at real people or groups.
+Keep the tone for those games: dark, absurd, aimed at the player or at institutions, never at real people
+or groups.
+
+**Exception: Very Incorrect Questions** (`:feature:incorrect`). Its 272 cards, 12 game modes and house rules
+are imported from the author's own printed pack *Perguntas Muito Incorrectas* (Portuguese original, English
+translated in-repo) and deliberately cover sensitive themes (disability, race, religion, immigration...)
+as discussion prompts for consenting adults. Don't soften, censor or "fix" those cards; keep them faithful
+to the pack. The no-protected-groups rule above still applies to every other game.
 
 ## Gotchas
 

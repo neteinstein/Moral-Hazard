@@ -15,11 +15,13 @@ plugins {
 dependencies {
     kover(projects.composeApp)
     kover(projects.core.designsystem)
+    kover(projects.core.i18n)
     kover(projects.feature.home)
     kover(projects.feature.dilemma)
     kover(projects.feature.devilsdeal)
     kover(projects.feature.epitaph)
     kover(projects.feature.settings)
+    kover(projects.feature.incorrect)
 }
 
 kover {

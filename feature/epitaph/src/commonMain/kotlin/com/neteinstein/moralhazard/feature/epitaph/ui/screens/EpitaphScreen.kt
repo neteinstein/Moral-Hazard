@@ -29,11 +29,15 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.neteinstein.moralhazard.core.designsystem.ui.components.EmberBackground
+import com.neteinstein.moralhazard.core.designsystem.ui.components.MhBackground
 import com.neteinstein.moralhazard.core.designsystem.ui.components.MhIcons
 import com.neteinstein.moralhazard.core.designsystem.ui.components.MhTopBar
+import com.neteinstein.moralhazard.core.designsystem.ui.i18n.text
+import com.neteinstein.moralhazard.core.designsystem.ui.theme.MhTheme
 import com.neteinstein.moralhazard.core.designsystem.ui.theme.MoralHazardTheme
+import com.neteinstein.moralhazard.core.i18n.Localized
 import com.neteinstein.moralhazard.feature.epitaph.domain.model.Epitaph
+import com.neteinstein.moralhazard.feature.epitaph.ui.EpitaphStrings
 import com.neteinstein.moralhazard.feature.epitaph.ui.components.Tombstone
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -51,10 +55,10 @@ fun EpitaphContent(
     onCarve: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    EmberBackground(modifier, glow = MaterialTheme.colorScheme.tertiary, emberCount = 16) {
+    MhBackground(modifier) {
         Scaffold(
             containerColor = Color.Transparent,
-            topBar = { MhTopBar(title = "Epitaph Engraver", onBack = onBack) },
+            topBar = { MhTopBar(title = EpitaphStrings.Title.text(), onBack = onBack) },
         ) { padding ->
             Box(
                 Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()),
@@ -70,7 +74,7 @@ fun EpitaphContent(
                         value = state.name,
                         onValueChange = onNameChange,
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Name of the deceased-to-be") },
+                        label = { Text(EpitaphStrings.NameLabel.text()) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { onCarve() }),
@@ -79,14 +83,14 @@ fun EpitaphContent(
                         onClick = onCarve,
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.tertiary,
-                            contentColor = MaterialTheme.colorScheme.onTertiary,
+                            containerColor = MhTheme.accents.teal,
+                            contentColor = MhTheme.accents.onAccent,
                         ),
                     ) {
                         if (state.epitaph != null) {
                             Icon(MhIcons.Refresh, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
                         }
-                        Text(if (state.epitaph == null) "Carve it in stone" else "Recarve")
+                        Text((if (state.epitaph == null) EpitaphStrings.Carve else EpitaphStrings.Recarve).text())
                     }
                 }
             }
@@ -102,10 +106,10 @@ private fun EpitaphContentPreview() {
             state = EpitaphUiState(
                 name = "Alex",
                 epitaph = Epitaph(
-                    heading = "Here lies Alex",
-                    body = "Tried to pet the 'friendly' goose.",
-                    dates = "Born: yes. Died: also yes.",
-                    closer = "No refunds.",
+                    heading = Localized(en = "Here lies Alex", pt = "Aqui jaz Alex"),
+                    body = Localized(en = "Tried to pet the 'friendly' goose.", pt = "Tentou fazer festas ao ganso 'simpático'."),
+                    dates = Localized(en = "Born: yes. Died: also yes.", pt = "Nasceu: sim. Morreu: também sim."),
+                    closer = Localized(en = "No refunds.", pt = "Não há reembolsos."),
                 ),
                 carveCount = 1,
             ),

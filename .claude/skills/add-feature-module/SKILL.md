@@ -30,7 +30,8 @@ Follow these steps exactly; each one is required for the module to build, be rea
      public methods for events.
    - `ui/screens/<Name>Screen.kt`: `<Name>Screen(onBack, viewModel = koinViewModel())` collecting state with
      `collectAsStateWithLifecycle()`, and a stateless `<Name>Content(state, callbacks…, modifier)` with a
-     `@Preview`. Wrap in `EmberBackground` + transparent `Scaffold` + `MhTopBar` like existing games.
+     `@Preview`. Wrap in `MhBackground` + transparent `Scaffold` + `MhTopBar` like existing games.
+   - `ui/<Name>Strings.kt`: every user-facing string as `Localized(en = ..., pt = ...)`; render with `.text()`.
 
 3. **DI** — register everything in `composeApp/src/commonMain/.../di/AppModule.kt` (repositories with
    `singleOf(::Impl) bind Interface::class`, use cases `factoryOf`, ViewModel `viewModelOf`). Add the
@@ -45,4 +46,5 @@ Follow these steps exactly; each one is required for the module to build, be rea
 
 6. **Verify**: `./gradlew :feature:<name>:testAndroidHostTest ktlintCheck`, or in a sandbox
    `scripts/offline-check.sh` (also add the module path to the `mods` list in that script).
+   Keep UI that needs Compose in `*Screen.kt` or `ui/components/`; the offline harness compiles the rest on the JVM.
    Commit as `feat(<name>): …`.

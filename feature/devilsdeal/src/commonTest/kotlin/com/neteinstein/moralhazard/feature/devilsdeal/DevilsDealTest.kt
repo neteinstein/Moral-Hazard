@@ -1,5 +1,6 @@
 package com.neteinstein.moralhazard.feature.devilsdeal
 
+import com.neteinstein.moralhazard.core.i18n.Localized
 import com.neteinstein.moralhazard.feature.devilsdeal.data.InMemoryDealRepository
 import com.neteinstein.moralhazard.feature.devilsdeal.data.SettingsHighScoreRepository
 import com.neteinstein.moralhazard.feature.devilsdeal.domain.model.Deal
@@ -29,15 +30,22 @@ class DevilsDealTest {
     }
 
     @Test
+    fun everyDealIsTranslated() {
+        InMemoryDealRepository().deals().forEach { deal ->
+            assertTrue(deal.offer.isComplete && deal.finePrint.isComplete, deal.id)
+        }
+    }
+
+    @Test
     fun dealRejectsNonsenseTerms() {
-        assertFailsWith<IllegalArgumentException> { Deal("x", "", "", soulCost = 0, reward = 1) }
-        assertFailsWith<IllegalArgumentException> { Deal("x", "", "", soulCost = 10, reward = 0) }
+        assertFailsWith<IllegalArgumentException> { deal("x", soulCost = 0, reward = 1) }
+        assertFailsWith<IllegalArgumentException> { deal("x", soulCost = 10, reward = 0) }
     }
 
     @Test
     fun signingCostsSoulAndPaysPerksButNeverGoesNegative() {
         val sign = SignDealUseCase()
-        val ledger = sign(SoulLedger(soul = 20), Deal("x", "", "", soulCost = 35, reward = 90))
+        val ledger = sign(SoulLedger(soul = 20), deal("x", soulCost = 35, reward = 90))
         assertEquals(0, ledger.soul)
         assertEquals(90, ledger.perks)
         assertEquals(1, ledger.dealsSigned)
@@ -72,9 +80,9 @@ class DevilsDealTest {
     @Test
     fun viewModelEndsEarlyWhenSoulRunsOut() {
         val viewModel = viewModel(
-            Deal("a", "", "", soulCost = 60, reward = 10),
-            Deal("b", "", "", soulCost = 60, reward = 10),
-            Deal("c", "", "", soulCost = 60, reward = 10),
+            deal("a", soulCost = 60, reward = 10),
+            deal("b", soulCost = 60, reward = 10),
+            deal("c", soulCost = 60, reward = 10),
         )
         viewModel.sign()
         viewModel.next()
@@ -91,8 +99,8 @@ class DevilsDealTest {
     fun viewModelScoresAfterLastDealAndPersistsBest() {
         val settings = MapSettings()
         val viewModel = viewModel(
-            Deal("a", "", "", soulCost = 10, reward = 30),
-            Deal("b", "", "", soulCost = 10, reward = 30),
+            deal("a", soulCost = 10, reward = 30),
+            deal("b", soulCost = 10, reward = 30),
             settings = settings,
         )
         viewModel.next() // ignored: no decision yet
@@ -111,6 +119,8 @@ class DevilsDealTest {
         assertEquals(SoulLedger(), viewModel.state.value.ledger)
         assertEquals(120, viewModel.state.value.bestScore)
     }
+
+    private fun deal(id: String, soulCost: Int, reward: Int) = Deal(id, Localized(id), Localized(""), soulCost, reward)
 
     // Decks are shuffled, so fixtures use identical terms wherever order would matter.
     private fun viewModel(vararg deals: Deal, settings: MapSettings = MapSettings()): DevilsDealViewModel {

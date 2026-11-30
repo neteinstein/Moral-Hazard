@@ -26,9 +26,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
+import com.neteinstein.moralhazard.core.designsystem.ui.i18n.text
 import com.neteinstein.moralhazard.core.designsystem.ui.theme.KickerTextStyle
+import com.neteinstein.moralhazard.core.designsystem.ui.theme.MhTheme
 import com.neteinstein.moralhazard.feature.devilsdeal.domain.model.Deal
 import com.neteinstein.moralhazard.feature.devilsdeal.domain.model.Decision
+import com.neteinstein.moralhazard.feature.devilsdeal.ui.DevilsDealStrings
 
 @Composable
 internal fun ContractCard(
@@ -42,17 +45,18 @@ internal fun ContractCard(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
+        Spacer(Modifier.fillMaxWidth().height(8.dp).background(MhTheme.accents.yellow))
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("CONTRACT $number OF $total", style = KickerTextStyle, color = MaterialTheme.colorScheme.secondary)
-            Text(deal.offer, style = MaterialTheme.typography.headlineMedium)
+            Text(DevilsDealStrings.contractOf(number, total).text(), style = KickerTextStyle, color = MhTheme.accents.yellow)
+            Text(deal.offer.text(), style = MaterialTheme.typography.headlineMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Term(label = "Price", value = "${deal.soulCost}% of soul")
-                Term(label = "Pays", value = "${deal.reward} perks")
+                Term(label = DevilsDealStrings.Price.text(), value = DevilsDealStrings.soulCost(deal.soulCost).text())
+                Term(label = DevilsDealStrings.Pays.text(), value = DevilsDealStrings.perks(deal.reward).text())
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Text("FINE PRINT", style = KickerTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(DevilsDealStrings.FinePrint.text(), style = KickerTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
             AnimatedContent(
                 targetState = decision != null,
                 transitionSpec = { (fadeIn() + scaleIn(initialScale = 0.92f)) togetherWith fadeOut() },
@@ -60,7 +64,7 @@ internal fun ContractCard(
             ) { revealed ->
                 if (revealed) {
                     Text(
-                        deal.finePrint,
+                        deal.finePrint.text(),
                         style = MaterialTheme.typography.bodyLarge,
                         fontStyle = FontStyle.Italic,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -84,8 +88,9 @@ private fun Term(label: String, value: String) {
 /** Blacked-out bars standing in for terms you haven't agreed to read. */
 @Composable
 private fun Redacted() {
+    val hidden = DevilsDealStrings.FinePrintHidden.text()
     Column(
-        Modifier.semantics { contentDescription = "Fine print hidden until you decide" },
+        Modifier.semantics { contentDescription = hidden },
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         listOf(1f, 0.86f, 0.6f).forEach { width ->

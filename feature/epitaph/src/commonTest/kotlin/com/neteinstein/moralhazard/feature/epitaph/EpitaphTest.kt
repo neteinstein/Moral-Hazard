@@ -15,21 +15,40 @@ class EpitaphTest {
 
     @Test
     fun everyOpenerHasANameSlot() {
-        repository.fragments().openers.forEach { assertTrue(GenerateEpitaphUseCase.NAME_TOKEN in it, it) }
+        repository.fragments().openers.forEach { opener ->
+            assertTrue(GenerateEpitaphUseCase.NAME_TOKEN in opener.en && GenerateEpitaphUseCase.NAME_TOKEN in opener.pt, opener.toString())
+        }
     }
 
     @Test
     fun nameIsInsertedIntoHeading() {
         val epitaph = GenerateEpitaphUseCase(repository, Random(1))("Morticia")
-        assertTrue("Morticia" in epitaph.heading)
-        assertTrue(GenerateEpitaphUseCase.NAME_TOKEN !in epitaph.heading)
+        listOf(epitaph.heading.en, epitaph.heading.pt).forEach { heading ->
+            assertTrue("Morticia" in heading, heading)
+            assertTrue(GenerateEpitaphUseCase.NAME_TOKEN !in heading, heading)
+        }
     }
 
     @Test
     fun namesAreSanitized() {
-        assertEquals(GenerateEpitaphUseCase.DEFAULT_NAME, GenerateEpitaphUseCase.sanitizeName("   "))
+        assertEquals("", GenerateEpitaphUseCase.sanitizeName("   "))
         assertEquals("Vlad the Impaler", GenerateEpitaphUseCase.sanitizeName("  Vlad   the\tImpaler "))
         assertEquals(GenerateEpitaphUseCase.MAX_NAME_LENGTH, GenerateEpitaphUseCase.sanitizeName("x".repeat(80)).length)
+    }
+
+    @Test
+    fun blankNameGetsTheDefaultInEachLanguage() {
+        val heading = GenerateEpitaphUseCase(repository, Random(1))("  ").heading
+        assertTrue(GenerateEpitaphUseCase.DEFAULT_NAME.en in heading.en, heading.en)
+        assertTrue(GenerateEpitaphUseCase.DEFAULT_NAME.pt in heading.pt, heading.pt)
+    }
+
+    @Test
+    fun everyFragmentIsTranslated() {
+        val fragments = repository.fragments()
+        (fragments.openers + fragments.bodies + fragments.dates + fragments.closers).forEach {
+            assertTrue(it.isComplete, it.toString())
+        }
     }
 
     @Test
