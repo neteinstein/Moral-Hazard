@@ -16,6 +16,18 @@ plugins {
 // (fine for CI validation, not for the Play Store). See CI_CD.md.
 val releaseKeystore: String? = providers.environmentVariable("MH_RELEASE_KEYSTORE_PATH").orNull
 
+// The versionCode is derived from versionName so every release gets a higher one without manual edits:
+// major.minor.patch -> MMmmmppp00 + build, e.g. 1.0.12 -> 10001200. `build` (0-99, -PVERSION_CODE_BUILD) is
+// only for re-uploading the same version to a store, which rejects a reused versionCode. Same scheme as
+// neteinstein/SMS-Redirect.
+val versionCodeBuild: Int = providers.gradleProperty("VERSION_CODE_BUILD").orNull?.toInt() ?: 0
+
+fun versionCodeFor(versionName: String, build: Int): Int {
+    val (major, minor, patch) = versionName.split('.').map(String::toInt)
+    require(minor < 100 && patch < 1000 && build in 0..99) { "Version $versionName+$build does not fit the versionCode scheme" }
+    return major * 10_000_000 + minor * 100_000 + patch * 100 + build
+}
+
 android {
     namespace = "com.neteinstein.moralhazard.android"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -24,8 +36,9 @@ android {
         applicationId = "com.neteinstein.moralhazard"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
+        // release.yml bumps the patch number in this line on every push to main.
         versionName = "1.0.0"
+        versionCode = versionCodeFor(versionName!!, versionCodeBuild)
     }
 
     signingConfigs {
