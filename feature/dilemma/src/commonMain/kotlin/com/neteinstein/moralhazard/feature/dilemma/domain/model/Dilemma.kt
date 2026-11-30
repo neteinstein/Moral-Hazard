@@ -1,18 +1,20 @@
 package com.neteinstein.moralhazard.feature.dilemma.domain.model
 
+import com.neteinstein.moralhazard.core.i18n.Localized
+
 enum class Side { A, B }
 
 data class DilemmaOption(
-    val text: String,
+    val text: Localized,
     /** How much this choice taints the soul, 0 (saintly) to 3 (management material). */
     val corruption: Int,
     /** Shown after choosing. */
-    val aftermath: String,
+    val aftermath: Localized,
 )
 
 data class Dilemma(
     val id: String,
-    val prompt: String,
+    val prompt: Localized,
     val optionA: DilemmaOption,
     val optionB: DilemmaOption,
     /** Fictional "what everyone else picked" statistic for option A; B is the remainder. */
@@ -34,4 +36,4 @@ data class Dilemma(
     }
 }
 
-data class SoulVerdict(val title: String, val description: String)
+data class SoulVerdict(val title: Localized, val description: Localized)

@@ -1,10 +1,12 @@
 package com.neteinstein.moralhazard.feature.devilsdeal.domain.model
 
+import com.neteinstein.moralhazard.core.i18n.Localized
+
 data class Deal(
     val id: String,
-    val offer: String,
+    val offer: Localized,
     /** Revealed only after you decide. Naturally. */
-    val finePrint: String,
+    val finePrint: Localized,
     val soulCost: Int,
     val reward: Int,
 ) {

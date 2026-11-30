@@ -32,14 +32,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.neteinstein.moralhazard.core.designsystem.ui.components.EmberBackground
 import com.neteinstein.moralhazard.core.designsystem.ui.components.HazardMeter
+import com.neteinstein.moralhazard.core.designsystem.ui.components.MhBackground
 import com.neteinstein.moralhazard.core.designsystem.ui.components.MhTopBar
 import com.neteinstein.moralhazard.core.designsystem.ui.components.ResultPanel
+import com.neteinstein.moralhazard.core.designsystem.ui.i18n.text
+import com.neteinstein.moralhazard.core.designsystem.ui.theme.MhTheme
 import com.neteinstein.moralhazard.core.designsystem.ui.theme.MoralHazardTheme
+import com.neteinstein.moralhazard.core.i18n.Localized
 import com.neteinstein.moralhazard.feature.devilsdeal.data.InMemoryDealRepository
 import com.neteinstein.moralhazard.feature.devilsdeal.domain.model.Decision
 import com.neteinstein.moralhazard.feature.devilsdeal.domain.model.ScoreRecord
+import com.neteinstein.moralhazard.feature.devilsdeal.ui.DevilsDealStrings
 import com.neteinstein.moralhazard.feature.devilsdeal.ui.components.ContractCard
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -66,10 +70,10 @@ fun DevilsDealContent(
     onRestart: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    EmberBackground(modifier, glow = MaterialTheme.colorScheme.secondary, emberCount = 20) {
+    MhBackground(modifier) {
         Scaffold(
             containerColor = Color.Transparent,
-            topBar = { MhTopBar(title = "Deal With the Devil", onBack = onBack) },
+            topBar = { MhTopBar(title = DevilsDealStrings.Title.text(), onBack = onBack) },
         ) { padding ->
             Box(
                 Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()),
@@ -83,12 +87,20 @@ fun DevilsDealContent(
                     val result = state.result
                     if (result != null) {
                         ResultPanel(
-                            kicker = if (result.isNewBest) "New personal best" else "Account settled",
-                            title = if (state.ledger.isDamned) "Soul foreclosed" else "${result.score} points",
-                            body = resultBody(state, result),
-                            primaryAction = "Haggle again",
+                            kicker = (if (result.isNewBest) DevilsDealStrings.NewBest else DevilsDealStrings.AccountSettled).text(),
+                            title = (
+                                if (state.ledger.isDamned) {
+                                    DevilsDealStrings.SoulForeclosed
+                                } else {
+                                    DevilsDealStrings.points(
+                                        result.score
+                                    )
+                                }
+                                ).text(),
+                            body = resultBody(state, result).text(),
+                            primaryAction = DevilsDealStrings.HaggleAgain.text(),
                             onPrimary = onRestart,
-                            secondaryAction = "Back to the lobby",
+                            secondaryAction = DevilsDealStrings.BackToLobby.text(),
                             onSecondary = onBack,
                         )
                     } else {
@@ -122,17 +134,17 @@ private fun Scoreboard(state: DevilsDealUiState) {
     val perks by animateIntAsState(state.ledger.perks, tween(durationMillis = 700), label = "perks")
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         HazardMeter(
-            label = "Soul remaining",
+            label = DevilsDealStrings.SoulRemaining.text(),
             valueText = "${state.ledger.soul}%",
             fraction = state.soulFraction,
-            colors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary),
+            colors = listOf(MhTheme.accents.red, MhTheme.accents.yellow),
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Perks hoarded: $perks", style = MaterialTheme.typography.labelLarge)
+            Text(DevilsDealStrings.perksHoarded(perks).text(), style = MaterialTheme.typography.labelLarge)
             Text(
-                "Best: ${state.bestScore}",
+                DevilsDealStrings.best(state.bestScore).text(),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -142,21 +154,24 @@ private fun Scoreboard(state: DevilsDealUiState) {
 private fun Actions(state: DevilsDealUiState, onSign: () -> Unit, onRefuse: () -> Unit, onNext: () -> Unit) {
     if (state.decision == null) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = onRefuse, modifier = Modifier.weight(1f)) { Text("Refuse") }
+            OutlinedButton(onClick = onRefuse, modifier = Modifier.weight(1f)) { Text(DevilsDealStrings.Refuse.text()) }
             Button(
                 onClick = onSign,
                 modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-            ) { Text("Sign in blood") }
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MhTheme.accents.red,
+                    contentColor = MhTheme.accents.onAccent,
+                ),
+            ) { Text(DevilsDealStrings.SignInBlood.text()) }
         }
     } else {
         val label = when {
-            state.ledger.isDamned -> "Meet your new landlord"
-            state.isLast -> "Settle the account"
-            else -> "Next offer"
-        }
+            state.ledger.isDamned -> DevilsDealStrings.MeetLandlord
+            state.isLast -> DevilsDealStrings.SettleAccount
+            else -> DevilsDealStrings.NextOffer
+        }.text()
         Text(
-            if (state.decision == Decision.Signed) "Signed. Pleasure doing business." else "Refused. The devil makes a note.",
+            (if (state.decision == Decision.Signed) DevilsDealStrings.Signed else DevilsDealStrings.Refused).text(),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -164,15 +179,10 @@ private fun Actions(state: DevilsDealUiState, onSign: () -> Unit, onRefuse: () -
     }
 }
 
-private fun resultBody(state: DevilsDealUiState, result: ScoreRecord): String = when {
-    state.ledger.isDamned ->
-        "You signed ${state.ledger.dealsSigned} contracts and ran out of soul. The house keeps everything. It always does."
-
-    state.ledger.dealsSigned == 0 ->
-        "You refused every offer. Your soul is pristine and your life is unchanged. The devil calls you 'a tough room'."
-
-    else ->
-        "${state.ledger.perks} perks plus ${state.ledger.soul}% soul retained. Best so far: ${result.best}."
+private fun resultBody(state: DevilsDealUiState, result: ScoreRecord): Localized = when {
+    state.ledger.isDamned -> DevilsDealStrings.damnedBody(state.ledger.dealsSigned)
+    state.ledger.dealsSigned == 0 -> DevilsDealStrings.RefusedAllBody
+    else -> DevilsDealStrings.scoreBody(state.ledger.perks, state.ledger.soul, result.best)
 }
 
 @Preview

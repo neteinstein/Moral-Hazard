@@ -32,15 +32,18 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.neteinstein.moralhazard.core.designsystem.ui.components.ChoiceCard
-import com.neteinstein.moralhazard.core.designsystem.ui.components.EmberBackground
 import com.neteinstein.moralhazard.core.designsystem.ui.components.HazardMeter
+import com.neteinstein.moralhazard.core.designsystem.ui.components.MhBackground
 import com.neteinstein.moralhazard.core.designsystem.ui.components.MhTopBar
 import com.neteinstein.moralhazard.core.designsystem.ui.components.ResultPanel
+import com.neteinstein.moralhazard.core.designsystem.ui.i18n.text
 import com.neteinstein.moralhazard.core.designsystem.ui.theme.KickerTextStyle
+import com.neteinstein.moralhazard.core.designsystem.ui.theme.MhTheme
 import com.neteinstein.moralhazard.core.designsystem.ui.theme.MoralHazardTheme
 import com.neteinstein.moralhazard.feature.dilemma.data.InMemoryDilemmaRepository
 import com.neteinstein.moralhazard.feature.dilemma.domain.model.Dilemma
 import com.neteinstein.moralhazard.feature.dilemma.domain.model.Side
+import com.neteinstein.moralhazard.feature.dilemma.ui.DilemmaStrings
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -64,10 +67,10 @@ fun LesserEvilContent(
     onRestart: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    EmberBackground(modifier, emberCount = 14) {
+    MhBackground(modifier) {
         Scaffold(
             containerColor = Color.Transparent,
-            topBar = { MhTopBar(title = "The Lesser Evil", onBack = onBack) },
+            topBar = { MhTopBar(title = DilemmaStrings.Title.text(), onBack = onBack) },
         ) { padding ->
             Box(
                 Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()),
@@ -78,19 +81,20 @@ fun LesserEvilContent(
                     verticalArrangement = Arrangement.spacedBy(20.dp),
                 ) {
                     HazardMeter(
-                        label = "Corruption",
+                        label = DilemmaStrings.Corruption.text(),
                         valueText = "${(state.corruptionFraction * 100).toInt()}%",
                         fraction = state.corruptionFraction,
+                        colors = listOf(MhTheme.accents.orange, MhTheme.accents.red),
                     )
                     val verdict = state.verdict
                     if (verdict != null) {
                         ResultPanel(
-                            kicker = "Your verdict",
-                            title = verdict.title,
-                            body = verdict.description,
-                            primaryAction = "Sin again",
+                            kicker = DilemmaStrings.YourVerdict.text(),
+                            title = verdict.title.text(),
+                            body = verdict.description.text(),
+                            primaryAction = DilemmaStrings.SinAgain.text(),
                             onPrimary = onRestart,
-                            secondaryAction = "Back to the lobby",
+                            secondaryAction = DilemmaStrings.BackToLobby.text(),
                             onSecondary = onBack,
                         )
                     } else {
@@ -114,7 +118,7 @@ fun LesserEvilContent(
                         }
                         AnimatedVisibility(visible = state.chosen != null) {
                             Button(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
-                                Text(if (state.isLast) "Face judgement" else "Next dilemma")
+                                Text((if (state.isLast) DilemmaStrings.FaceJudgement else DilemmaStrings.NextDilemma).text())
                             }
                         }
                     }
@@ -127,16 +131,16 @@ fun LesserEvilContent(
 @Composable
 private fun DilemmaCard(dilemma: Dilemma, number: Int, total: Int, chosen: Side?, onChoose: (Side) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("DILEMMA $number OF $total", style = KickerTextStyle, color = MaterialTheme.colorScheme.primary)
-        Text(dilemma.prompt, style = MaterialTheme.typography.headlineSmall)
+        Text(DilemmaStrings.dilemmaOf(number, total).text(), style = KickerTextStyle, color = MhTheme.accents.red)
+        Text(dilemma.prompt.text(), style = MaterialTheme.typography.headlineSmall)
         Side.entries.forEach { side ->
             val option = dilemma.option(side)
             ChoiceCard(
-                text = option.text,
+                text = option.text.text(),
                 onClick = { onChoose(side) },
                 revealed = chosen != null,
                 chosen = chosen == side,
-                detail = if (chosen == side) option.aftermath else null,
+                detail = if (chosen == side) option.aftermath.text() else null,
             )
         }
         AnimatedVisibility(visible = chosen != null) {
@@ -146,7 +150,7 @@ private fun DilemmaCard(dilemma: Dilemma, number: Int, total: Int, chosen: Side?
                 label = "percent",
             )
             Text(
-                "$percent% of the damned agreed with you.",
+                DilemmaStrings.agreed(percent).text(),
                 modifier = Modifier.fillMaxWidth(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

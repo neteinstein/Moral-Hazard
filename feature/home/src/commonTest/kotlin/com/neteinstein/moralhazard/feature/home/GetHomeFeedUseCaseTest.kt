@@ -1,5 +1,6 @@
 package com.neteinstein.moralhazard.feature.home
 
+import com.neteinstein.moralhazard.core.i18n.Localized
 import com.neteinstein.moralhazard.feature.home.data.StaticGameCatalogRepository
 import com.neteinstein.moralhazard.feature.home.domain.model.GameId
 import com.neteinstein.moralhazard.feature.home.domain.model.GameInfo
@@ -32,9 +33,18 @@ class GetHomeFeedUseCaseTest {
         val empty = object : GameCatalogRepository {
             override fun games(): List<GameInfo> = emptyList()
 
-            override fun greetings(): List<String> = emptyList()
+            override fun greetings(): List<Localized> = emptyList()
         }
-        assertEquals("", GetHomeFeedUseCase(empty, Random(1))().greeting)
+        assertEquals(Localized(""), GetHomeFeedUseCase(empty, Random(1))().greeting)
+    }
+
+    @Test
+    fun catalogCopyIsTranslated() {
+        val repository = StaticGameCatalogRepository()
+        repository.games().forEach { game ->
+            listOf(game.title, game.tagline, game.description).forEach { assertTrue(it.isComplete, it.toString()) }
+        }
+        repository.greetings().forEach { assertTrue(it.isComplete, it.toString()) }
     }
 
     @Test

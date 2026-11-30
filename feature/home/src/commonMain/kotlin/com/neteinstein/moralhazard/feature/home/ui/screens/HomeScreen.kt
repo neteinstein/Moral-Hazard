@@ -28,13 +28,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.neteinstein.moralhazard.core.designsystem.ui.components.EmberBackground
+import com.neteinstein.moralhazard.core.designsystem.ui.components.AccentStrip
+import com.neteinstein.moralhazard.core.designsystem.ui.components.MhBackground
 import com.neteinstein.moralhazard.core.designsystem.ui.components.MhIcons
 import com.neteinstein.moralhazard.core.designsystem.ui.components.MhTopBar
+import com.neteinstein.moralhazard.core.designsystem.ui.i18n.text
 import com.neteinstein.moralhazard.core.designsystem.ui.theme.KickerTextStyle
 import com.neteinstein.moralhazard.core.designsystem.ui.theme.MoralHazardTheme
 import com.neteinstein.moralhazard.feature.home.data.StaticGameCatalogRepository
 import com.neteinstein.moralhazard.feature.home.domain.model.GameId
+import com.neteinstein.moralhazard.feature.home.ui.HomeStrings
 import com.neteinstein.moralhazard.feature.home.ui.components.GameCard
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -55,14 +58,14 @@ fun HomeContent(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    EmberBackground(modifier) {
+    MhBackground(modifier) {
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
                 MhTopBar(
                     title = "",
                     actions = {
-                        IconButton(onClick = onOpenSettings) { Icon(MhIcons.Settings, contentDescription = "Settings") }
+                        IconButton(onClick = onOpenSettings) { Icon(MhIcons.Settings, contentDescription = HomeStrings.Settings.text()) }
                     },
                 )
             },
@@ -78,7 +81,7 @@ fun HomeContent(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                item { Header(greeting = state.greeting) }
+                item { Header(greeting = state.greeting.text()) }
                 itemsIndexed(state.games, key = { _, game -> game.id }) { index, game ->
                     StaggeredEntrance(index) {
                         GameCard(game = game, onClick = { onGameSelected(game.id) }, modifier = Modifier.widthIn(max = 640.dp))
@@ -95,8 +98,9 @@ private fun Header(greeting: String) {
         Modifier.fillMaxWidth().widthIn(max = 640.dp).padding(bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("A GAME OF POOR CHOICES", style = KickerTextStyle, color = MaterialTheme.colorScheme.primary)
+        Text(HomeStrings.Kicker.text(), style = KickerTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("Moral\nHazard", style = MaterialTheme.typography.displayLarge)
+        AccentStrip()
         Text(greeting, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

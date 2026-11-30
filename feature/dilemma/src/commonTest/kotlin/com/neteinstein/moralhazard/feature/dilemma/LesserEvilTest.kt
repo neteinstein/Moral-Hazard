@@ -1,5 +1,6 @@
 package com.neteinstein.moralhazard.feature.dilemma
 
+import com.neteinstein.moralhazard.core.i18n.Localized
 import com.neteinstein.moralhazard.feature.dilemma.data.InMemoryDilemmaRepository
 import com.neteinstein.moralhazard.feature.dilemma.domain.model.Dilemma
 import com.neteinstein.moralhazard.feature.dilemma.domain.model.DilemmaOption
@@ -27,6 +28,22 @@ class LesserEvilTest {
     }
 
     @Test
+    fun everyDilemmaIsTranslated() {
+        repository.dilemmas().forEach { dilemma ->
+            val texts = listOf(dilemma.prompt) + Side.entries.flatMap { listOf(dilemma.option(it).text, dilemma.option(it).aftermath) }
+            texts.forEach { assertTrue(it.isComplete, "${dilemma.id}: $it") }
+        }
+    }
+
+    @Test
+    fun verdictsAreTranslated() {
+        val judge = JudgeSoulUseCase()
+        listOf(0, 2, 4, 6, 10).map { judge(it, 10) }.forEach { verdict ->
+            assertTrue(verdict.title.isComplete && verdict.description.isComplete, verdict.toString())
+        }
+    }
+
+    @Test
     fun roundIsDistinctAndSized() {
         val round = StartDilemmaRoundUseCase(repository, Random(42))()
         assertEquals(StartDilemmaRoundUseCase.ROUND_SIZE, round.size)
@@ -51,19 +68,19 @@ class LesserEvilTest {
     @Test
     fun invalidDilemmaIsRejected() {
         assertFailsWith<IllegalArgumentException> {
-            Dilemma("x", "?", DilemmaOption("a", 9, ""), DilemmaOption("b", 0, ""), percentChoosingA = 50)
+            Dilemma("x", text("?"), DilemmaOption(text("a"), 9, text("")), DilemmaOption(text("b"), 0, text("")), percentChoosingA = 50)
         }
     }
 
     @Test
     fun verdictScalesWithCorruption() {
         val judge = JudgeSoulUseCase()
-        assertEquals("Suspiciously Saintly", judge(0, 10).title)
-        assertEquals("Mostly Harmless", judge(2, 10).title)
-        assertEquals("Morally Flexible", judge(4, 10).title)
-        assertEquals("HR Has Been Notified", judge(6, 10).title)
-        assertEquals("Management Material", judge(10, 10).title)
-        assertEquals("Suspiciously Saintly", judge(0, 0).title)
+        assertEquals("Suspiciously Saintly", judge(0, 10).title.en)
+        assertEquals("Mostly Harmless", judge(2, 10).title.en)
+        assertEquals("Morally Flexible", judge(4, 10).title.en)
+        assertEquals("HR Has Been Notified", judge(6, 10).title.en)
+        assertEquals("Management Material", judge(10, 10).title.en)
+        assertEquals("Suspiciously Saintly", judge(0, 0).title.en)
     }
 
     @Test
@@ -88,17 +105,31 @@ class LesserEvilTest {
         val finished = viewModel.state.value
         assertEquals(3, finished.corruption)
         assertEquals(6, finished.worstPossible)
-        assertEquals("HR Has Been Notified", assertNotNull(finished.verdict).title)
+        assertEquals("HR Has Been Notified", assertNotNull(finished.verdict).title.en)
 
         viewModel.restart()
         assertNull(viewModel.state.value.verdict)
         assertEquals(0, viewModel.state.value.corruption)
     }
 
+    private fun text(value: String) = Localized(value)
+
     private val fixedRepository = object : DilemmaRepository {
         override fun dilemmas() = listOf(
-            Dilemma("one", "?", DilemmaOption("bad", 3, ""), DilemmaOption("good", 0, ""), percentChoosingA = 50),
-            Dilemma("two", "?", DilemmaOption("bad", 3, ""), DilemmaOption("good", 0, ""), percentChoosingA = 50),
+            Dilemma(
+                "one",
+                text("?"),
+                DilemmaOption(text("bad"), 3, text("")),
+                DilemmaOption(text("good"), 0, text("")),
+                percentChoosingA = 50
+            ),
+            Dilemma(
+                "two",
+                text("?"),
+                DilemmaOption(text("bad"), 3, text("")),
+                DilemmaOption(text("good"), 0, text("")),
+                percentChoosingA = 50
+            ),
         )
     }
 }

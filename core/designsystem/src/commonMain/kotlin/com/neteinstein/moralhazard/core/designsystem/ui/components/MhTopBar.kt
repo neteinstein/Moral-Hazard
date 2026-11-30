@@ -11,8 +11,10 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import com.neteinstein.moralhazard.core.designsystem.ui.i18n.DesignSystemStrings
+import com.neteinstein.moralhazard.core.designsystem.ui.i18n.text
 
-/** Transparent top bar so the animated backdrop shows through; handles status-bar insets itself. */
+/** Transparent top bar over [MhBackground]; handles status-bar insets itself. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MhTopBar(
@@ -27,7 +29,7 @@ fun MhTopBar(
         navigationIcon = {
             if (onBack != null) {
                 IconButton(onClick = onBack) {
-                    Icon(MhIcons.ArrowBack, contentDescription = "Back")
+                    Icon(MhIcons.ArrowBack, contentDescription = DesignSystemStrings.Back.text())
                 }
             }
         },

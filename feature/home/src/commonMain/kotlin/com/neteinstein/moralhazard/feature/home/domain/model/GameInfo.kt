@@ -1,15 +1,17 @@
 package com.neteinstein.moralhazard.feature.home.domain.model
 
-/** Every playable game. The app shell maps each id to a navigation destination. */
-enum class GameId { LesserEvil, DevilsDeal, Epitaph }
+import com.neteinstein.moralhazard.core.i18n.Localized
 
-/** Semantic accent; the UI layer maps it to theme colours. */
-enum class GameAccent { Ember, Brimstone, Ectoplasm }
+/** Every playable game. The app shell maps each id to a navigation destination. */
+enum class GameId { LesserEvil, DevilsDeal, Epitaph, IncorrectQuestions }
+
+/** Semantic accent (a card-type strip colour); the UI layer maps it to theme colours. */
+enum class GameAccent { Red, Yellow, Teal, Violet }
 
 data class GameInfo(
     val id: GameId,
-    val title: String,
-    val tagline: String,
-    val description: String,
+    val title: Localized,
+    val tagline: Localized,
+    val description: Localized,
     val accent: GameAccent,
 )
