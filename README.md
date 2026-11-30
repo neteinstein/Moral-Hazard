@@ -9,6 +9,8 @@ Compose Multiplatform codebase.
 - **Deal With the Devil** — trade slices of your soul for perks. Read the fine print (afterwards).
 - **Epitaph Engraver** — pre-write your tombstone. Save your family the trouble.
 
+**Play it in the browser:** https://neteinstein.github.io/Moral-Hazard/ (deployed from `main`).
+
 Every screen and all content are in **English and Portuguese** (System / English / Português in Settings).
 Black theme, with one strip colour per card type. All scenarios are fiction.
 

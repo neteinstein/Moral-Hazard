@@ -1,13 +1,13 @@
 :root {
     color-scheme: light dark;
-    --bg: #FBF5EE;
-    --fg: #1E1620;
+    --bg: #FFFFFF;
+    --fg: #0A0A0A;
 }
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --bg: #0D0A10;
-        --fg: #E9E1EA;
+        --bg: #000000;
+        --fg: #F5F5F5;
     }
 }
 

@@ -6,6 +6,11 @@ Two workflows:
   Runs for the same ref cancel each other (`concurrency`). Its release build is **unsigned** and only kept
   as a workflow artifact.
 - `.github/workflows/release.yml`: releases. Triggers: pushes to `main`, manual dispatch. See **Release**.
+- `.github/workflows/deploy-web.yml`: publishes the web app to **GitHub Pages**
+  (`https://neteinstein.github.io/Moral-Hazard/`) on every push to `main` and on manual dispatch. It builds
+  `:composeApp:wasmJsBrowserDistribution` and deploys it with `actions/deploy-pages`. Needs no secrets;
+  one-time setup: repo **Settings -> Pages -> Source: GitHub Actions**. Runs independently of the
+  signing secrets, so the site updates even before Android releases are configured.
 
 ## Jobs (all run in parallel)
 
@@ -62,10 +67,10 @@ Real credential files are gitignored (`google-services.json`, `GoogleService-Inf
 | Android debug | Signed with the auto-generated debug key. |
 | Android release | Unsigned in `ci.yml` (validation). **Signed in `release.yml`** and attached to a GitHub release. No Play upload (deliberately). Crashlytics mapping upload is disabled unless `-Pmh.crashlytics.uploadMapping=true`. |
 | iOS | **Unsigned** (`CODE_SIGNING_ALLOWED=NO`, simulator SDK). `TEAM_ID` in `iosApp/Configuration/Config.xcconfig` is empty in git. No TestFlight job yet. |
-| Web | No signing. Bundle is a CI artifact and a zip on each GitHub release; no hosting/deploy job yet. |
+| Web | No signing. Deployed to GitHub Pages on every push to `main`; also a CI artifact and a zip on each GitHub release. Needs a browser with WasmGC (Chrome/Edge 119+, Firefox 120+, Safari 18.2+). |
 
 ## Not (yet) covered
 
 - Instrumented Android tests / iOS simulator tests (`iosSimulatorArm64Test`) — commonTest is verified on
   the JVM only.
-- Store deployment (Play, TestFlight) and web hosting. Releases are GitHub releases only.
+- Store deployment (Play, TestFlight). Android releases are GitHub releases only; the web app is on GitHub Pages.
