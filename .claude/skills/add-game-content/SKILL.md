@@ -23,9 +23,9 @@ Copy lives in code, in **English and Portuguese** (`Localized(en = ..., pt = ...
     each option a short first-person answer ("I hire...", "Contrato...").
   - `Deck.Prejudice` options carry no `value`; at most one is `normative` (the candidate who fits the social
     "norm"). Leave both un-flagged when neither trait is the norm (e.g. left vs right).
-  - `Deck.Moral` options each carry the `MoralValue` they put first and are never `normative`.
+  - `Deck.Moral` and `Deck.Taboo` options each carry the `MoralValue` they put first and are never `normative`.
   - `VerdictCopy` has a verdict for every `MoralValue`; verdict titles are distinct.
-  - Tests pin the deck sizes (50 prejudice, 49 moral) and the count of prejudice dilemmas with a norm:
+  - Tests pin the deck sizes (50 prejudice, 49 moral, 36 taboo) and the count of prejudice dilemmas with a norm:
     update them when you add dilemmas.
 - **Dilemma tone**: the dilemmas come from the author's packs and keep their themes (see AGENTS.md
   "Content"); translate faithfully and don't soften them. No "right answer" in the copy.

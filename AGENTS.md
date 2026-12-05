@@ -8,7 +8,7 @@ Kotlin Multiplatform codebase. Today it ships one game (more are planned, each a
 
 | Game | Module | What it is |
 |---|---|---|
-| The Lesser Evil | `:feature:dilemma` | 99 dilemmas with no good answer from the author's two packs: 50 "equally qualified" hiring dilemmas that surface prejudice and 49 moral dilemmas. Pick decks and round length, choose (or refuse), get a reflection question, and end with a portrait: how often you picked the "norm", which values you put first, how often you dodged. |
+| The Lesser Evil | `:feature:dilemma` | 135 dilemmas with no good answer from the author's packs: 50 "equally qualified" hiring dilemmas that surface prejudice, 49 moral dilemmas and 36 "taboo" questions. Pick decks and round length, choose (or refuse), get a reflection question, and end with a portrait: how often you picked the "norm", which values you put first, how often you dodged. |
 
 Plus `:feature:home` (game lobby) and `:feature:settings` (light/dark/system theme and System/English/Português
 language, both persisted). Everything is in English and Portuguese (see **i18n**).
@@ -174,7 +174,9 @@ author's own packs *50 Dilemas para Identificar Preconceitos* and *50 Dilemas Mo
 race, religion, sexuality, immigration...) as self-reflection and discussion prompts: there is no right
 answer and the game never says one is. Don't soften, censor or "fix" them; keep them faithful to the packs
 (only obvious typos were corrected). Moral #11 duplicates prejudice #1 and is kept once. The `MoralValue`
-tags and `normative` flags are the in-repo reading that drives the end-of-round portrait.
+tags and `normative` flags are the in-repo reading that drives the end-of-round portrait. The **Taboo** deck
+(`taboo-NN`, numbered as in the author's list, gaps are questions not imported) works like the moral deck: every
+option carries a `MoralValue`.
 
 **Everything else** (lobby, UI copy, reflection questions, verdicts) is **original writing authored in this
 repo**. Keep its tone dark, absurd, aimed at the player or at institutions, never mocking real people or

@@ -3,9 +3,9 @@
 Dark-humour games about poor choices, for **Android, iOS and the Web** — one Kotlin Multiplatform +
 Compose Multiplatform codebase.
 
-- **The Lesser Evil** (*O Mal Menor*) — 99 dilemmas with no good answer. Two decks: *Equally Qualified*
-  (two equal candidates, one trait apart: who do you hire?) and *No Good Answer* (moral dilemmas where every
-  way out costs someone). Choose, or refuse to; sit with a reflection question; end with a portrait of how
+- **The Lesser Evil** (*O Mal Menor*) — 135 dilemmas with no good answer. Three decks: *Equally Qualified*
+  (two equal candidates, one trait apart: who do you hire?), *No Good Answer* (moral dilemmas where every
+  way out costs someone) and *Taboo* (the questions people only answer in their heads). Choose, or refuse to; sit with a reflection question; end with a portrait of how
   often you picked the "norm", which values you put first, and how often you dodged.
 
 More games are on the way.

@@ -13,7 +13,7 @@ class StaticGameCatalogRepository : GameCatalogRepository {
             id = GameId.LesserEvil,
             title = Localized(en = "The Lesser Evil", pt = "O Mal Menor"),
             tagline = Localized(en = "No right answers. Only revealing ones.", pt = "Não há respostas certas. Só reveladoras."),
-            description = Localized(en = "99 dilemmas with no clean way out: who you hire, who you save, who you betray. Your choices say more about you than about the dilemma.", pt = "99 dilemas sem saída limpa: quem contratas, quem salvas, quem trais. As tuas escolhas dizem mais sobre ti do que sobre o dilema."),
+            description = Localized(en = "135 dilemmas with no clean way out: who you hire, who you save, who you betray. Your choices say more about you than about the dilemma.", pt = "135 dilemas sem saída limpa: quem contratas, quem salvas, quem trais. As tuas escolhas dizem mais sobre ti do que sobre o dilema."),
             accent = GameAccent.Red,
         ),
     )

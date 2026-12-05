@@ -26,11 +26,13 @@ object DilemmaStrings {
     fun deck(deck: Deck) = when (deck) {
         Deck.Prejudice -> Localized(en = "Equally Qualified", pt = "Igualmente Competentes")
         Deck.Moral -> Localized(en = "No Good Answer", pt = "Sem Resposta Boa")
+        Deck.Taboo -> Localized(en = "Taboo", pt = "Tabu")
     }
 
     fun deckBlurb(deck: Deck) = when (deck) {
         Deck.Prejudice -> Localized(en = "One job, two equal candidates. Only one trait tells them apart.", pt = "Uma vaga, dois candidatos iguais. Só uma característica os distingue.")
         Deck.Moral -> Localized(en = "Every way out sacrifices someone or something.", pt = "Todas as saídas sacrificam alguém ou alguma coisa.")
+        Deck.Taboo -> Localized(en = "The questions people only ever answer in their heads.", pt = "As perguntas a que só se responde em pensamento.")
     }
 
     fun dilemmaCount(count: Int) = Localized(en = "$count dilemmas", pt = "$count dilemas")

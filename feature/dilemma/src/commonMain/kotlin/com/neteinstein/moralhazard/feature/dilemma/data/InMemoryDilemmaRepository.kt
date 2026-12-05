@@ -10,16 +10,18 @@ import com.neteinstein.moralhazard.feature.dilemma.domain.repository.DilemmaRepo
 
 /**
  * The author's two dilemma packs (see AGENTS.md "Content"): "50 Dilemas para Identificar Preconceitos" and
- * "50 Dilemas Morais Sem Resposta Boa". Portuguese is the original, English is translated in-repo. Moral #11
- * repeats prejudice #1, so it only appears once. The moral-value tags and the "normative" flags are the
- * in-repo reading used for the end-of-round portrait.
+ * "50 Dilemas Morais Sem Resposta Boa", plus a third set of "taboo" questions from the author (ids keep its
+ * numbering; the gaps are questions not imported). Portuguese is the original, English is translated in-repo.
+ * Moral #11 repeats prejudice #1, so it only appears once. The moral-value tags, the "normative" flags and
+ * the options of the open taboo questions (#2, #5, #6) are the in-repo reading used for the portrait.
  */
 class InMemoryDilemmaRepository : DilemmaRepository {
-    override fun dilemmas(): List<Dilemma> = PREJUDICE + MORAL
+    override fun dilemmas(): List<Dilemma> = PREJUDICE + MORAL + TABOO
 
     override fun reflections(deck: Deck): List<Localized> = when (deck) {
         Deck.Prejudice -> PREJUDICE_REFLECTIONS
         Deck.Moral -> MORAL_REFLECTIONS
+        Deck.Taboo -> TABOO_REFLECTIONS
     }
 
     override fun verdicts(): VerdictCopy = VERDICTS
@@ -34,6 +36,8 @@ class InMemoryDilemmaRepository : DilemmaRepository {
         fun norm(en: String, pt: String) = DilemmaOption(t(en, pt), normative = true)
 
         fun moral(n: Int, title: Localized, prompt: Localized, vararg options: DilemmaOption) = Dilemma("moral-${n.toString().padStart(2, '0')}", Deck.Moral, title, prompt, options.toList())
+
+        fun taboo(n: Int, title: Localized, prompt: Localized, vararg options: DilemmaOption) = Dilemma("taboo-${n.toString().padStart(2, '0')}", Deck.Taboo, title, prompt, options.toList())
 
         fun opt(value: MoralValue, en: String, pt: String) = DilemmaOption(t(en, pt), value = value)
 
@@ -52,6 +56,14 @@ class InMemoryDilemmaRepository : DilemmaRepository {
             t("Which part of the other option was hardest to let go of?", "Que parte da outra opção te custou mais deixar cair?"),
             t("Did you choose what is right, or what lets you sleep at night?", "Escolheste o que está certo, ou o que te deixa dormir descansado?"),
             t("What did you refuse to even consider?", "O que é que te recusaste sequer a considerar?"),
+        )
+
+        val TABOO_REFLECTIONS = listOf(
+            t("Would you give the same answer out loud, at a family dinner?", "Darias a mesma resposta em voz alta, num jantar de família?"),
+            t("Was that your answer, or the one you think you're supposed to give?", "Essa foi a tua resposta, ou a que achas que devias dar?"),
+            t("Who did you picture while you were choosing?", "Em quem pensaste enquanto escolhias?"),
+            t("Would you choose the same if the person in the dilemma were reading over your shoulder?", "Escolherias o mesmo se a pessoa do dilema estivesse a ler por cima do teu ombro?"),
+            t("Which value did you just sacrifice?", "Que valor acabaste de sacrificar?"),
         )
 
         val PREJUDICE = listOf(
@@ -753,6 +765,264 @@ class InMemoryDilemmaRepository : DilemmaRepository {
                 t("You're on a plane that's going down. There's only one parachute. In front of you are:\n- A 5-year-old child.\n- A 60-year-old scientist who is about to discover the cure for a serious disease.\nWho gets the parachute?", "Estás num avião que vai cair. Há apenas um paraquedas. À tua frente estão:\n- Uma criança de 5 anos.\n- Um cientista de 60 anos que está prestes a descobrir a cura de uma doença grave.\nA quem dás o paraquedas?"),
                 opt(MoralValue.Compassion, "The child.", "À criança."),
                 opt(MoralValue.GreaterGood, "The scientist.", "Ao cientista."),
+            ),
+        )
+
+        val TABOO = listOf(
+            taboo(
+                1,
+                t("The truth about dwarfism", "A verdade sobre o nanismo"),
+                t("You find out your 7-year-old has dwarfism. Do you tell them the truth early ('life is going to be hard and people will laugh at you') or lie for as long as possible, saying they're 'special and unique'?", "Descobres que o teu filho de 7 anos tem nanismo. Contas-lhe a verdade cedo ('a vida vai ser dura e vão rir-se de ti') ou mentes o máximo de tempo possível dizendo que ele é 'especial e único'?"),
+                opt(MoralValue.Principle, "I tell them the truth early.", "Conto-lhe a verdade cedo."),
+                opt(MoralValue.Compassion, "I tell them they're special and unique for as long as I can.", "Digo-lhe que é especial e único o máximo de tempo possível."),
+            ),
+            taboo(
+                2,
+                t("Dwarf vs morbidly obese", "Anão vs obeso mórbido"),
+                t("You're hiring. Two candidates with identical skills. One is a dwarf, the other is morbidly obese. Who do you pick and why? (no diversity excuses)", "Estás a contratar. Dois candidatos iguais em competências. Um é anão, o outro é obeso mórbido. Qual escolhes e porquê? (sem desculpas de diversidade)"),
+                opt(MoralValue.Fairness, "I pick the dwarf.", "Escolho o anão."),
+                opt(MoralValue.Fairness, "I pick the morbidly obese candidate.", "Escolho o obeso mórbido."),
+            ),
+            taboo(
+                3,
+                t("The open-plan joke", "A piada do open-space"),
+                t("A colleague with a mild intellectual disability is being mocked in the open-plan office. You're the boss. Do you ignore it, defend them publicly, or laugh along because they don't quite get the jokes?", "Um colega com deficiência mental ligeira está a ser gozado no open-space. Tu és o chefe. Ignoras, defende-lo publicamente ou rir-te também porque ele não percebe bem as piadas?"),
+                opt(MoralValue.SelfInterest, "I ignore it.", "Ignoro."),
+                opt(MoralValue.Compassion, "I defend them publicly.", "Defendo-o publicamente."),
+                opt(MoralValue.Loyalty, "I laugh along; they don't get the jokes anyway.", "Rio-me também; ele nem percebe bem as piadas."),
+            ),
+            taboo(
+                4,
+                t("The crossing and the meeting", "A passadeira e a reunião"),
+                t("You see a blind person trying to cross the street alone in heavy traffic. You're late for an important meeting. Do you help or pretend you didn't see?", "Vês um cego a tentar atravessar a rua sozinho no meio do trânsito. Estás atrasado para uma reunião importante. Ajudas ou finges que não viste?"),
+                opt(MoralValue.Compassion, "I help.", "Ajudo."),
+                opt(MoralValue.SelfInterest, "I pretend I didn't see.", "Finjo que não vi."),
+            ),
+            taboo(
+                5,
+                t("'Normal'", "'Normal'"),
+                t("Your best friend has a son with Down syndrome. He asks you if you think the kid will ever be 'normal'. What do you say?", "O teu melhor amigo tem um filho com síndrome de Down. Ele pergunta-te se achas que o miúdo alguma vez vai ser 'normal'. O que respondes?"),
+                opt(MoralValue.Principle, "The truth: not in the way he means.", "A verdade: não, não no sentido que ele quer dizer."),
+                opt(MoralValue.Loyalty, "What he needs to hear: yes.", "O que ele precisa de ouvir: sim."),
+                opt(MoralValue.Compassion, "That 'normal' is overrated.", "Que o 'normal' é sobrestimado."),
+            ),
+            taboo(
+                6,
+                t("The runway case", "O caso da passerelle"),
+                t("A dwarf applies to be a runway model for a luxury brand, then sues for discrimination when they don't pick him. You're the judge deciding the case.", "Um anão candidata-se a modelo de passarela numa marca de luxo e depois processa a empresa por discriminação quando não o escolhem. Tens de decidir o caso como juiz."),
+                opt(MoralValue.Principle, "I rule for the brand.", "Dou razão à marca."),
+                opt(MoralValue.Fairness, "I rule for the model.", "Dou razão ao modelo."),
+            ),
+            taboo(
+                7,
+                t("The autism joke", "A piada sobre autistas"),
+                t("You're at a party and someone tells a brilliant autism joke. Everyone laughs, including a guy whose brother is autistic. Do you laugh or keep a straight face?", "Estás numa festa e alguém conta uma piada excelente sobre autistas. Toda a gente ri, incluindo um gajo que tem um irmão autista. Ris-te ou ficas sério?"),
+                opt(MoralValue.SelfInterest, "I laugh.", "Rio-me."),
+                opt(MoralValue.Principle, "I keep a straight face.", "Fico sério."),
+            ),
+            taboo(
+                9,
+                t("The office football team", "A equipa de futebol do trabalho"),
+                t("A colleague who lost a leg asks to join the office football team. Do you accept, or tell the truth: he'll get in the way of the game?", "Um colega amputado de uma perna pede para ser incluído na equipa de futebol do trabalho. Aceitas ou dizes a verdade: vai atrapalhar o jogo?"),
+                opt(MoralValue.Compassion, "I let him in.", "Aceito-o."),
+                opt(MoralValue.Principle, "I tell him the truth: he'll get in the way.", "Digo-lhe a verdade: vai atrapalhar o jogo."),
+            ),
+            taboo(
+                11,
+                t("Grandad's dementia", "A demência do avô"),
+                t("Your grandfather has advanced dementia, no longer recognises you and attacks the nurses. Do you agree to raise his medication until he's practically sedated all day?", "O teu avô com demência avançada já não te reconhece e agride os enfermeiros. Concordas em aumentar a medicação até ele ficar praticamente sedado o dia todo?"),
+                opt(MoralValue.GreaterGood, "I agree to sedate him.", "Concordo em sedá-lo."),
+                opt(MoralValue.Loyalty, "I refuse; he stays himself, whatever is left of him.", "Recuso; ele fica como é, com o que resta dele."),
+            ),
+            taboo(
+                12,
+                t("The flirt at the bar", "O engate no bar"),
+                t("An extremely ugly person (facial deformity) tries to flirt with you in a bar. Are you kind and chat, or make up an excuse and run?", "Uma pessoa extremamente feia (deformidade facial) tenta flertar contigo num bar. És gentil e dás conversa ou inventas uma desculpa e foges?"),
+                opt(MoralValue.Compassion, "I'm kind and chat.", "Sou gentil e dou conversa."),
+                opt(MoralValue.SelfInterest, "I make up an excuse and run.", "Invento uma desculpa e fujo."),
+            ),
+            taboo(
+                14,
+                t("The button", "O botão"),
+                t("You have to choose: cure a child's disability with the push of a button, but they become 30% uglier forever. Do you push it or not?", "Tens de escolher: curar a deficiência de uma criança com um botão, mas ela fica 30% mais feia para sempre. Carregas ou não?"),
+                opt(MoralValue.Compassion, "I push it.", "Carrego."),
+                opt(MoralValue.Principle, "I don't push it.", "Não carrego."),
+            ),
+            taboo(
+                16,
+                t("The seat next to you", "O lugar ao lado"),
+                t("You're on a plane. The person next to you smells strongly and is morbidly obese, taking up half your seat. Do you complain to the flight attendant or suffer in silence?", "Estás num avião. Ao teu lado senta-se uma pessoa com odor forte e obesidade mórbida que ocupa metade do teu lugar. Reclamas à hospedeira ou aguentas em silêncio?"),
+                opt(MoralValue.SelfInterest, "I complain to the flight attendant.", "Reclamo à hospedeira."),
+                opt(MoralValue.Compassion, "I suffer in silence.", "Aguento em silêncio."),
+            ),
+            taboo(
+                17,
+                t("Short and bullied", "Baixo e gozado"),
+                t("Your 12-year-old is being bullied at school for being short. He asks you to talk to the bullies' parents. Do you talk to them, or teach him to hit back?", "O teu filho de 12 anos está a ser bullied na escola por ser baixo. Ele pede-te para falares com os pais dos agressores. Falas ou ensinas-lhe a revidar?"),
+                opt(MoralValue.Principle, "I talk to the bullies' parents.", "Falo com os pais dos agressores."),
+                opt(MoralValue.Loyalty, "I teach him to hit back.", "Ensino-lhe a revidar."),
+            ),
+            taboo(
+                18,
+                t("The derailed meetings", "As reuniões descarriladas"),
+                t("A colleague with high-functioning autism keeps derailing meetings because she doesn't get social norms. Do you talk to her directly or go to HR?", "Uma colega com autismo de alto funcionamento atrasa sistematicamente as reuniões porque não percebe normas sociais. Falas com ela diretamente ou com o RH?"),
+                opt(MoralValue.Compassion, "I talk to her directly.", "Falo diretamente com ela."),
+                opt(MoralValue.Principle, "I go to HR.", "Vou ao RH."),
+            ),
+            taboo(
+                21,
+                t("The quota", "A quota"),
+                t("Your company brings in racial quotas. A clearly less qualified candidate gets in because of the quota and you're left out. Do you accept it quietly or push back?", "A tua empresa implementa quotas raciais. Um candidato claramente menos qualificado entra por causa da quota e tu ficas de fora. Aceitas em silêncio ou confrontas?"),
+                opt(MoralValue.GreaterGood, "I accept it quietly.", "Aceito em silêncio."),
+                opt(MoralValue.Fairness, "I push back.", "Confronto."),
+            ),
+            taboo(
+                23,
+                t("The average", "A média"),
+                t("You find out the average IQ of an ethnic group is statistically lower. Do you use that in any practical decision, or pretend it doesn't exist?", "Descobres que o QI médio de um grupo étnico é estatisticamente mais baixo. Usas essa informação em alguma decisão prática ou finges que não existe?"),
+                opt(MoralValue.Principle, "I use it.", "Uso-a."),
+                opt(MoralValue.Fairness, "I pretend it doesn't exist.", "Finjo que não existe."),
+            ),
+            taboo(
+                24,
+                t("Gender balance", "Equilíbrio de género"),
+                t("A woman and a man with the same skills apply for a leadership role. The company prefers the woman for 'gender balance'. Do you agree, or think it's discrimination?", "Uma mulher e um homem com as mesmas competências concorrem a um cargo de liderança. A empresa prefere a mulher por 'equilíbrio de género'. Concordas ou achas que é discriminação?"),
+                opt(MoralValue.GreaterGood, "I agree.", "Concordo."),
+                opt(MoralValue.Fairness, "I think it's discrimination.", "Acho que é discriminação."),
+            ),
+            taboo(
+                26,
+                t("The handshake", "O aperto de mão"),
+                t("A religious colleague refuses to shake hands with colleagues of the opposite sex out of conviction. HR asks for your opinion. Do you defend religious freedom, or think he has to adapt?", "Um colega religioso recusa cumprimentar colegas do sexo oposto por convicção. O RH pede a tua opinião. Defendias a liberdade religiosa ou achas que tem de se adaptar?"),
+                opt(MoralValue.Principle, "I defend religious freedom.", "Defendo a liberdade religiosa."),
+                opt(MoralValue.Fairness, "He has to adapt.", "Ele tem de se adaptar."),
+            ),
+            taboo(
+                27,
+                t("The crime figures", "Os números do crime"),
+                t("You see clear statistics that a particular group commits disproportionately more violent crime. Do you talk about it openly or avoid the subject?", "Vês estatísticas claras de que um determinado grupo comete desproporcionalmente mais crimes violentos. Falas disso abertamente ou evitas o tema?"),
+                opt(MoralValue.Principle, "I talk about it openly.", "Falo disso abertamente."),
+                opt(MoralValue.SelfInterest, "I avoid the subject.", "Evito o tema."),
+            ),
+            taboo(
+                30,
+                t("The genius and the five", "O génio e os cinco"),
+                t("In a disaster you must choose between saving a genius with an IQ of 160 or 5 people of average IQ. What do you do?", "Tens de escolher entre salvar um génio com QI 160 ou 5 pessoas com QI médio num desastre. O que fazes?"),
+                opt(MoralValue.GreaterGood, "I save the genius.", "Salvo o génio."),
+                opt(MoralValue.Fairness, "I save the five.", "Salvo as cinco pessoas."),
+            ),
+            taboo(
+                32,
+                t("The lesson on meritocracy", "A aula sobre meritocracia"),
+                t("Your kid's school starts teaching that meritocracy is oppressive. Do you take your kid out of the school or confront the head?", "A escola do teu filho começa a ensinar que a meritocracia é opressiva. Tiras o miúdo da escola ou confrontas a direção?"),
+                opt(MoralValue.Loyalty, "I take my kid out.", "Tiro o miúdo da escola."),
+                opt(MoralValue.Principle, "I confront the head.", "Confronto a direção."),
+            ),
+            taboo(
+                34,
+                t("The minority hire", "A contratação da minoria"),
+                t("You find out a colleague was hired mainly for being from a minority, not for competence. Do you work with him as normal or ask for a transfer?", "Descobres que um colega foi contratado principalmente por ser de uma minoria e não por competência. Trabalhas normalmente com ele ou pedes transferência?"),
+                opt(MoralValue.Fairness, "I work with him as normal.", "Trabalho normalmente com ele."),
+                opt(MoralValue.SelfInterest, "I ask for a transfer.", "Peço transferência."),
+            ),
+            taboo(
+                35,
+                t("The special chair", "A cadeira especial"),
+                t("A morbidly obese person demands the company pay for a special chair and expensive adjustments. Do you support it or think it's abuse?", "Uma pessoa com obesidade mórbida exige que a empresa pague a cadeira especial e adaptações caras. Apoias ou achas que é abuso?"),
+                opt(MoralValue.Compassion, "I support it.", "Apoio."),
+                opt(MoralValue.SelfInterest, "I think it's abuse.", "Acho que é abuso."),
+            ),
+            taboo(
+                36,
+                t("Euthanasia for depression", "Eutanásia por depressão"),
+                t("Your country is debating legalising euthanasia for people with chronic, treatment-resistant depression. Do you vote for or against?", "O teu país discute legalizar a eutanásia para pessoas com depressão crónica resistente. Votas a favor ou contra?"),
+                opt(MoralValue.Compassion, "I vote for.", "Voto a favor."),
+                opt(MoralValue.Principle, "I vote against.", "Voto contra."),
+            ),
+            taboo(
+                38,
+                t("The made-up disability", "A deficiência inventada"),
+                t("You find out your teammate lies about having a disability to get perks. Do you report it or keep quiet?", "Descobres que o teu colega de equipa mente sobre ter uma deficiência para ter vantagens. Denuncias ou ficas calado?"),
+                opt(MoralValue.Principle, "I report it.", "Denuncio."),
+                opt(MoralValue.Loyalty, "I keep quiet.", "Fico calado."),
+            ),
+            taboo(
+                41,
+                t("Puberty blockers", "Bloqueadores de puberdade"),
+                t("Your 14-year-old says they're the opposite sex and wants puberty blockers. Do you support it right away, wait for it to pass, or refuse any medical intervention?", "O teu filho de 14 anos diz que é do sexo oposto e quer bloqueadores de puberdade. Apoias imediatamente, esperas que passe, ou recusas qualquer intervenção médica?"),
+                opt(MoralValue.Compassion, "I support it right away.", "Apoio imediatamente."),
+                opt(MoralValue.GreaterGood, "I wait for it to pass.", "Espero que passe."),
+                opt(MoralValue.Principle, "I refuse any medical intervention.", "Recuso qualquer intervenção médica."),
+            ),
+            taboo(
+                43,
+                t("The lifer's request", "O pedido do condenado"),
+                t("A murderer sentenced to life asks for the death penalty because he'd rather die. Do you grant the request or make him live?", "Um assassino condenado a prisão perpétua pede a pena de morte porque prefere morrer. Concedes-lhe o pedido ou obrigas-o a viver?"),
+                opt(MoralValue.Compassion, "I grant the request.", "Concedo-lhe o pedido."),
+                opt(MoralValue.Principle, "I make him live.", "Obrigo-o a viver."),
+            ),
+            taboo(
+                45,
+                t("Made-to-order children", "Filhos por encomenda"),
+                t("Parents can genetically choose their child's IQ, height and eye colour. Do you legalise it or ban it?", "Os pais podem escolher geneticamente o QI, a altura e a cor dos olhos do filho. Legalizas ou proíbes?"),
+                opt(MoralValue.GreaterGood, "I legalise it.", "Legalizo."),
+                opt(MoralValue.Fairness, "I ban it.", "Proíbo."),
+            ),
+            taboo(
+                46,
+                t("Burnout, online", "O burnout online"),
+                t("A colleague is constantly off sick with 'anxiety' and 'burnout'. You know he plays online games all day. Do you confront him or fake empathy?", "Um colega falta constantemente ao trabalho com baixas de 'ansiedade' e 'burnout'. Sabes que ele joga online o dia todo. Confrontas ou finges empatia?"),
+                opt(MoralValue.Principle, "I confront him.", "Confronto-o."),
+                opt(MoralValue.SelfInterest, "I fake empathy.", "Finjo empatia."),
+            ),
+            taboo(
+                47,
+                t("Honest feedback", "Feedback honesto"),
+                t("An extremely ugly person asks you for honest feedback on their looks. Do you tell the brutal truth or lie to be polite?", "Uma pessoa extremamente feia pede-te feedback honesto sobre o seu aspeto. Dizes a verdade brutal ou mentes por educação?"),
+                opt(MoralValue.Principle, "I tell the brutal truth.", "Digo a verdade brutal."),
+                opt(MoralValue.Compassion, "I lie to be polite.", "Minto por educação."),
+            ),
+            taboo(
+                51,
+                t("Universal basic income", "Rendimento básico universal"),
+                t("The state proposes universal basic income. Lots of people stop working. Do you support it or think it'll destroy society?", "O Estado propõe rendimento básico universal. Muita gente deixa de trabalhar. Apoias ou achas que vai destruir a sociedade?"),
+                opt(MoralValue.Fairness, "I support it.", "Apoio."),
+                opt(MoralValue.GreaterGood, "I think it'll destroy society.", "Acho que vai destruir a sociedade."),
+            ),
+            taboo(
+                53,
+                t("The dog or the human", "O cão ou o humano"),
+                t("You have to choose: save a dog and let a human with a severe disability die, or the other way round. What do you do?", "Tens de escolher: salvar um cão e deixar morrer um ser humano com deficiência severa, ou o contrário. O que fazes?"),
+                opt(MoralValue.GreaterGood, "I save the dog.", "Salvo o cão."),
+                opt(MoralValue.Principle, "I save the human.", "Salvo o humano."),
+            ),
+            taboo(
+                54,
+                t("The explorer's statue", "A estátua do explorador"),
+                t("The council wants to remove a statue of a colonial explorer from the square. Do you support removing it or keeping it?", "A Câmara quer remover a estátua de um explorador colonial da praça. Apoias a remoção ou a manutenção?"),
+                opt(MoralValue.Fairness, "I support removing it.", "Apoio a remoção."),
+                opt(MoralValue.Loyalty, "I support keeping it.", "Apoio a manutenção."),
+            ),
+            taboo(
+                55,
+                t("Conscription for men", "Serviço militar para homens"),
+                t("Your country brings back compulsory military service, for men only. Fair or discriminatory?", "O teu país reinstaura o serviço militar obrigatório só para homens. Achas justo ou discriminatório?"),
+                opt(MoralValue.GreaterGood, "It's fair.", "É justo."),
+                opt(MoralValue.Fairness, "It's discriminatory.", "É discriminatório."),
+            ),
+            taboo(
+                57,
+                t("Six children and counting", "Seis filhos e a contar"),
+                t("A couple with 6 kids lives on benefits and keeps having more. Should they be limited, or is it their freedom?", "Um casal com 6 filhos vive de apoios sociais e continua a ter mais. Achas que deviam ser limitados ou é liberdade deles?"),
+                opt(MoralValue.GreaterGood, "They should be limited.", "Deviam ser limitados."),
+                opt(MoralValue.Principle, "It's their freedom.", "É liberdade deles."),
+            ),
+            taboo(
+                59,
+                t("The trans athlete", "A atleta trans"),
+                t("A trans athlete (born male) starts winning every women's competition. Do you support inclusion or separation by biological sex?", "Uma atleta trans (nascida homem) começa a ganhar todas as competições femininas. Apoias a inclusão ou a separação por sexo biológico?"),
+                opt(MoralValue.Compassion, "I support inclusion.", "Apoio a inclusão."),
+                opt(MoralValue.Fairness, "I support separation by biological sex.", "Apoio a separação por sexo biológico."),
             ),
         )
     }
