@@ -6,36 +6,15 @@ import com.neteinstein.moralhazard.feature.home.domain.model.GameId
 import com.neteinstein.moralhazard.feature.home.domain.model.GameInfo
 import com.neteinstein.moralhazard.feature.home.domain.repository.GameCatalogRepository
 
-/** Original copy, authored in-repo (see AGENTS.md "Content"). */
+/** Lobby copy, original writing authored in-repo (see AGENTS.md "Content"). */
 class StaticGameCatalogRepository : GameCatalogRepository {
     override fun games(): List<GameInfo> = listOf(
         GameInfo(
-            id = GameId.IncorrectQuestions,
-            title = Localized(en = "Very Incorrect Questions", pt = "Perguntas Muito Incorrectas"),
-            tagline = Localized(en = "A card game for the table. Not for the faint-hearted.", pt = "Um jogo de cartas para a mesa. Não é para coninhas."),
-            description = Localized(en = "272 cards, 12 ways to play. Pass one phone around, or just use it to read the cards.", pt = "272 cartas, 12 dinâmicas. Passa um telemóvel de mão em mão, ou usa-o só para ler as cartas."),
-            accent = GameAccent.Violet,
-        ),
-        GameInfo(
             id = GameId.LesserEvil,
             title = Localized(en = "The Lesser Evil", pt = "O Mal Menor"),
-            tagline = Localized(en = "Two bad options. Pick one. Live with it.", pt = "Duas más opções. Escolhe uma. Vive com isso."),
-            description = Localized(en = "Absurd moral dilemmas. We keep score of your corruption, and so does someone downstairs.", pt = "Dilemas morais absurdos. Contamos a tua corrupção, e alguém lá em baixo também."),
+            tagline = Localized(en = "No right answers. Only revealing ones.", pt = "Não há respostas certas. Só reveladoras."),
+            description = Localized(en = "99 dilemmas with no clean way out: who you hire, who you save, who you betray. Your choices say more about you than about the dilemma.", pt = "99 dilemas sem saída limpa: quem contratas, quem salvas, quem trais. As tuas escolhas dizem mais sobre ti do que sobre o dilema."),
             accent = GameAccent.Red,
-        ),
-        GameInfo(
-            id = GameId.DevilsDeal,
-            title = Localized(en = "Deal With the Devil", pt = "Pacto com o Diabo"),
-            tagline = Localized(en = "Read the fine print. Or don't. We prefer don't.", pt = "Lê as letras pequenas. Ou não. Preferimos que não."),
-            description = Localized(en = "Trade slices of your soul for perks. Hit zero and the house keeps everything.", pt = "Troca fatias da tua alma por regalias. Chega a zero e a casa fica com tudo."),
-            accent = GameAccent.Yellow,
-        ),
-        GameInfo(
-            id = GameId.Epitaph,
-            title = Localized(en = "Epitaph Engraver", pt = "Gravador de Epitáfios"),
-            tagline = Localized(en = "Pre-write your tombstone. Save your family the trouble.", pt = "Escreve já a tua lápide. Poupa trabalho à família."),
-            description = Localized(en = "Generate the last word on your life, carved in stone and unfortunately accurate.", pt = "Gera a última palavra sobre a tua vida, gravada em pedra e infelizmente certeira."),
-            accent = GameAccent.Teal,
         ),
     )
 

@@ -3,16 +3,17 @@
 Dark-humour games about poor choices, for **Android, iOS and the Web** — one Kotlin Multiplatform +
 Compose Multiplatform codebase.
 
-- **Very Incorrect Questions** (*Perguntas Muito Incorrectas*) — a 272-card party game for the table, with 12
-  ways to play. Pass one phone around (turns, timer, show-of-hands votes, scores) or just use it to read cards.
-- **The Lesser Evil** — two bad options; pick one; get judged.
-- **Deal With the Devil** — trade slices of your soul for perks. Read the fine print (afterwards).
-- **Epitaph Engraver** — pre-write your tombstone. Save your family the trouble.
+- **The Lesser Evil** (*O Mal Menor*) — 99 dilemmas with no good answer. Two decks: *Equally Qualified*
+  (two equal candidates, one trait apart: who do you hire?) and *No Good Answer* (moral dilemmas where every
+  way out costs someone). Choose, or refuse to; sit with a reflection question; end with a portrait of how
+  often you picked the "norm", which values you put first, and how often you dodged.
+
+More games are on the way.
 
 **Play it in the browser:** https://neteinstein.github.io/Moral-Hazard/ (deployed from `main`).
 
 Every screen and all content are in **English and Portuguese** (System / English / Português in Settings).
-Black theme, with one strip colour per card type. All scenarios are fiction.
+Black theme, with one strip colour per deck. All scenarios are fiction.
 
 ## Quick start
 

@@ -3,15 +3,12 @@
 Guidance for humans and coding agents working in this repo. Read it all before your first change;
 the **Gotchas** section exists because each item has bitten someone.
 
-Moral Hazard is a collection of small **dark-humour games** for Android, iOS and Web, built from one
-Kotlin Multiplatform codebase:
+Moral Hazard is a home for small **dark-humour games** for Android, iOS and Web, built from one
+Kotlin Multiplatform codebase. Today it ships one game (more are planned, each as its own feature module):
 
 | Game | Module | What it is |
 |---|---|---|
-| The Lesser Evil | `:feature:dilemma` | Absurd two-option moral dilemmas; tracks your "corruption" and ends with a verdict. |
-| Deal With the Devil | `:feature:devilsdeal` | Sign or refuse contracts; perks cost soul, hit 0% soul and you score nothing. Best score persisted. |
-| Epitaph Engraver | `:feature:epitaph` | Mad-libs tombstone generator with a carve animation. |
-| Very Incorrect Questions | `:feature:incorrect` | 272-card party game from the author's PDF pack. Phone mode (one phone passed around: players, 12 game modes, timer, show-of-hands tally, scoreboard) and Offline mode (card reader). |
+| The Lesser Evil | `:feature:dilemma` | 99 dilemmas with no good answer from the author's two packs: 50 "equally qualified" hiring dilemmas that surface prejudice and 49 moral dilemmas. Pick decks and round length, choose (or refuse), get a reflection question, and end with a portrait: how often you picked the "norm", which values you put first, how often you dodged. |
 
 Plus `:feature:home` (game lobby) and `:feature:settings` (light/dark/system theme and System/English/Português
 language, both persisted). Everything is in English and Portuguese (see **i18n**).
@@ -44,7 +41,7 @@ core/designsystem/     Theme (black palette, MhTheme.accents strip colours, typo
                        light/dark), LocalAppLanguage + Localized.text(), shared components (MhBackground,
                        AccentStrip, ChoiceCard, HazardMeter, ResultPanel, GameGlyph, MhIcons...).
                        Re-exports core/i18n (api).
-feature/<name>/        One module per feature: home, dilemma, devilsdeal, epitaph, incorrect, settings.
+feature/<name>/        One module per feature: home, dilemma, settings.
 build-logic/           Included build with convention plugins (moralhazard.kmp.library/compose/feature).
 iosApp/                Hand-authored Xcode project (see Gotchas).
 scripts/               CI helpers and offline-check.sh for sandboxed agents.
@@ -134,7 +131,7 @@ Android shell in `androidApp`.
 
 ### Commits
 Conventional Commits: `feat(dilemma): …`, `fix(ios): …`, `docs(agents): …`, `build(deps): …`, `ci: …`,
-`test(devilsdeal): …`, `refactor(designsystem): …`. Scope = module or area.
+`test(dilemma): …`, `refactor(designsystem): …`. Scope = module or area.
 
 ## Build & verify
 
@@ -168,17 +165,20 @@ on the JVM with tiny stubs. It does **not** compile Compose UI, Android, iOS or 
 
 ## Content
 
-Game copy for The Lesser Evil, Deal With the Devil, Epitaph Engraver and the lobby is **original writing
-authored in this repo**, in English and Portuguese. The canonical copy is the data layer:
-`feature/*/src/commonMain/.../data/*.kt`. When adding content follow `.claude/skills/add-game-content`.
-Keep the tone for those games: dark, absurd, aimed at the player or at institutions, never at real people
-or groups.
+The canonical copy is the data layer, `feature/*/src/commonMain/.../data/*.kt`, in English and Portuguese.
+When adding content follow `.claude/skills/add-game-content`.
 
-**Exception: Very Incorrect Questions** (`:feature:incorrect`). Its 272 cards, 12 game modes and house rules
-are imported from the author's own printed pack *Perguntas Muito Incorrectas* (Portuguese original, English
-translated in-repo) and deliberately cover sensitive themes (disability, race, religion, immigration...)
-as discussion prompts for consenting adults. Don't soften, censor or "fix" those cards; keep them faithful
-to the pack. The no-protected-groups rule above still applies to every other game.
+**The Lesser Evil's dilemmas** (`feature/dilemma/.../data/InMemoryDilemmaRepository.kt`) are imported from the
+author's own packs *50 Dilemas para Identificar Preconceitos* and *50 Dilemas Morais Sem Resposta Boa*
+(Portuguese original, English translated in-repo). They deliberately cover sensitive themes (disability,
+race, religion, sexuality, immigration...) as self-reflection and discussion prompts: there is no right
+answer and the game never says one is. Don't soften, censor or "fix" them; keep them faithful to the packs
+(only obvious typos were corrected). Moral #11 duplicates prejudice #1 and is kept once. The `MoralValue`
+tags and `normative` flags are the in-repo reading that drives the end-of-round portrait.
+
+**Everything else** (lobby, UI copy, reflection questions, verdicts) is **original writing authored in this
+repo**. Keep its tone dark, absurd, aimed at the player or at institutions, never mocking real people or
+groups. Verdicts describe the player's pattern of choices; they don't declare a choice right or wrong.
 
 ## Gotchas
 

@@ -30,8 +30,8 @@ class AppNavigatorTest {
     @Test
     fun ignoresDuplicateTopRoute() {
         val navigator = AppNavigator()
-        navigator.navigate(Route.Epitaph)
-        navigator.navigate(Route.Epitaph)
+        navigator.navigate(Route.LesserEvil)
+        navigator.navigate(Route.LesserEvil)
         assertEquals(2, navigator.backStack.size)
     }
 

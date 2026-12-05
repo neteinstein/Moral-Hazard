@@ -22,10 +22,7 @@ kotlin {
             implementation(projects.core.designsystem)
             implementation(projects.feature.home)
             implementation(projects.feature.dilemma)
-            implementation(projects.feature.devilsdeal)
-            implementation(projects.feature.epitaph)
             implementation(projects.feature.settings)
-            implementation(projects.feature.incorrect)
 
             implementation(libs.lifecycle.viewmodel)
             implementation(libs.lifecycle.viewmodel.compose)

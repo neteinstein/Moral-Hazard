@@ -28,6 +28,7 @@ indent_size = 2
 [*.{swift,pbxproj}]
 indent_style = tab
 
-# Game copy lives in data sources; keep each line of prose intact instead of wrapping mid-sentence.
-[**/data/**.kt]
+# Game copy lives in data sources and UI copy in ui/<Name>Strings.kt; keep each line of prose intact instead
+# of wrapping mid-sentence.
+[{**/data/**.kt,**/ui/*Strings.kt}]
 ktlint_standard_max-line-length = disabled
