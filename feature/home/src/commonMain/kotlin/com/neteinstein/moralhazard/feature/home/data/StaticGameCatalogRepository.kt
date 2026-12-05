@@ -16,6 +16,13 @@ class StaticGameCatalogRepository : GameCatalogRepository {
             description = Localized(en = "135 dilemmas with no clean way out: who you hire, who you save, who you betray. Your choices say more about you than about the dilemma.", pt = "135 dilemas sem saída limpa: quem contratas, quem salvas, quem trais. As tuas escolhas dizem mais sobre ti do que sobre o dilema."),
             accent = GameAccent.Red,
         ),
+        GameInfo(
+            id = GameId.YesOrNo,
+            title = Localized(en = "Yes or No? Why?", pt = "Sim ou Não? Porquê?"),
+            tagline = Localized(en = "Answering is easy. Justifying it isn't.", pt = "Responder é fácil. Justificar já não."),
+            description = Localized(en = "68 very incorrect questions to answer out loud, in company. Then everyone gets to ask why.", pt = "68 perguntas muito incorretas para responder em voz alta, em companhia. Depois toda a gente pode perguntar porquê."),
+            accent = GameAccent.Yellow,
+        ),
     )
 
     override fun greetings(): List<Localized> = listOf(

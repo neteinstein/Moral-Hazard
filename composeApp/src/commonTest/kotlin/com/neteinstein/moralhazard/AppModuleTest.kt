@@ -4,6 +4,7 @@ import com.neteinstein.moralhazard.di.appModule
 import com.neteinstein.moralhazard.feature.dilemma.ui.screens.LesserEvilViewModel
 import com.neteinstein.moralhazard.feature.home.ui.screens.HomeViewModel
 import com.neteinstein.moralhazard.feature.settings.ui.screens.SettingsViewModel
+import com.neteinstein.moralhazard.feature.yesorno.ui.screens.YesOrNoViewModel
 import com.neteinstein.moralhazard.ui.AppViewModel
 import com.russhwolf.settings.MapSettings
 import com.russhwolf.settings.Settings
@@ -39,6 +40,7 @@ class AppModuleTest {
         assertNotNull(koin.get<AppViewModel>())
         assertNotNull(koin.get<HomeViewModel>())
         assertNotNull(koin.get<LesserEvilViewModel>())
+        assertNotNull(koin.get<YesOrNoViewModel>())
         assertNotNull(koin.get<SettingsViewModel>())
     }
 }

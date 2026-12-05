@@ -17,6 +17,11 @@ import com.neteinstein.moralhazard.feature.settings.domain.usecase.ObserveThemeM
 import com.neteinstein.moralhazard.feature.settings.domain.usecase.SetLanguageModeUseCase
 import com.neteinstein.moralhazard.feature.settings.domain.usecase.SetThemeModeUseCase
 import com.neteinstein.moralhazard.feature.settings.ui.screens.SettingsViewModel
+import com.neteinstein.moralhazard.feature.yesorno.data.InMemoryQuestionRepository
+import com.neteinstein.moralhazard.feature.yesorno.domain.repository.QuestionRepository
+import com.neteinstein.moralhazard.feature.yesorno.domain.usecase.DealQuestionsUseCase
+import com.neteinstein.moralhazard.feature.yesorno.domain.usecase.SummariseUseCase
+import com.neteinstein.moralhazard.feature.yesorno.ui.screens.YesOrNoViewModel
 import com.neteinstein.moralhazard.ui.AppViewModel
 import com.russhwolf.settings.Settings
 import kotlin.random.Random
@@ -50,6 +55,12 @@ val appModule: Module = module {
     factoryOf(::GetDeckSizesUseCase)
     factoryOf(::DrawPortraitUseCase)
     viewModelOf(::LesserEvilViewModel)
+
+    // Feature: Yes or No? Why?
+    singleOf(::InMemoryQuestionRepository) bind QuestionRepository::class
+    factoryOf(::DealQuestionsUseCase)
+    factoryOf(::SummariseUseCase)
+    viewModelOf(::YesOrNoViewModel)
 
     // Feature: settings
     singleOf(::SettingsPreferencesRepository) bind PreferencesRepository::class

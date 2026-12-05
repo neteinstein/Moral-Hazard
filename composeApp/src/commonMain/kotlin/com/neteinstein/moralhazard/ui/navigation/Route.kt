@@ -9,8 +9,11 @@ sealed interface Route {
     data object Settings : Route
 
     data object LesserEvil : Route
+
+    data object YesOrNo : Route
 }
 
 fun GameId.toRoute(): Route = when (this) {
     GameId.LesserEvil -> Route.LesserEvil
+    GameId.YesOrNo -> Route.YesOrNo
 }

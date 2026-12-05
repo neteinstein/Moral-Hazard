@@ -22,6 +22,7 @@ kotlin {
             implementation(projects.core.designsystem)
             implementation(projects.feature.home)
             implementation(projects.feature.dilemma)
+            implementation(projects.feature.yesorno)
             implementation(projects.feature.settings)
 
             implementation(libs.lifecycle.viewmodel)
