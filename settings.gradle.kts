@@ -43,7 +43,4 @@ include(":core:i18n")
 // One module per feature
 include(":feature:home")
 include(":feature:dilemma")
-include(":feature:devilsdeal")
-include(":feature:epitaph")
 include(":feature:settings")
-include(":feature:incorrect")

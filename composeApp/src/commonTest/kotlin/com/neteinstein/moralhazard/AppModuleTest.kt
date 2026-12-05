@@ -1,11 +1,8 @@
 package com.neteinstein.moralhazard
 
 import com.neteinstein.moralhazard.di.appModule
-import com.neteinstein.moralhazard.feature.devilsdeal.ui.screens.DevilsDealViewModel
 import com.neteinstein.moralhazard.feature.dilemma.ui.screens.LesserEvilViewModel
-import com.neteinstein.moralhazard.feature.epitaph.ui.screens.EpitaphViewModel
 import com.neteinstein.moralhazard.feature.home.ui.screens.HomeViewModel
-import com.neteinstein.moralhazard.feature.incorrect.ui.screens.IncorrectViewModel
 import com.neteinstein.moralhazard.feature.settings.ui.screens.SettingsViewModel
 import com.neteinstein.moralhazard.ui.AppViewModel
 import com.russhwolf.settings.MapSettings
@@ -42,9 +39,6 @@ class AppModuleTest {
         assertNotNull(koin.get<AppViewModel>())
         assertNotNull(koin.get<HomeViewModel>())
         assertNotNull(koin.get<LesserEvilViewModel>())
-        assertNotNull(koin.get<DevilsDealViewModel>())
-        assertNotNull(koin.get<EpitaphViewModel>())
         assertNotNull(koin.get<SettingsViewModel>())
-        assertNotNull(koin.get<IncorrectViewModel>())
     }
 }

@@ -30,7 +30,7 @@ import com.neteinstein.moralhazard.feature.home.domain.model.GameAccent
 import com.neteinstein.moralhazard.feature.home.domain.model.GameId
 import com.neteinstein.moralhazard.feature.home.domain.model.GameInfo
 
-/** A lobby entry: dark card with the game's colour strip across the top, like an Incorrect Questions card. */
+/** A lobby entry: dark card with the game's colour strip across the top, like every card in the app. */
 @Composable
 internal fun GameCard(game: GameInfo, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val accent = game.accent.color()
@@ -78,7 +78,4 @@ private fun GameAccent.color(): Color = when (this) {
 
 private fun GameId.glyph(): GlyphKind = when (this) {
     GameId.LesserEvil -> GlyphKind.Fork
-    GameId.DevilsDeal -> GlyphKind.Horns
-    GameId.Epitaph -> GlyphKind.Tombstone
-    GameId.IncorrectQuestions -> GlyphKind.Cards
 }

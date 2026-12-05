@@ -7,7 +7,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 /**
- * The strip colours: one per card type in Incorrect Questions, reused as each game's accent.
+ * The strip colours: one per card or deck type, reused as each game's accent.
  * [onAccent] is the text colour that reads on any of them.
  */
 @Immutable
