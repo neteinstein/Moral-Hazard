@@ -12,6 +12,11 @@ Copy lives in code, in **English and Portuguese** (`Localized(en = ..., pt = ...
 | Lesser Evil dilemmas + reflection questions | `feature/dilemma/src/commonMain/.../data/InMemoryDilemmaRepository.kt` |
 | Lesser Evil portrait verdicts | `feature/dilemma/src/commonMain/.../data/Verdicts.kt` |
 | Lobby greetings / game blurbs | `feature/home/src/commonMain/.../data/StaticGameCatalogRepository.kt` |
+| Yes or No? Why? cards, why prompts, verdicts | `feature/yesorno/src/commonMain/.../data/InMemoryQuestionRepository.kt` |
+| Rank them! cards, justify prompts, verdicts | `feature/ranking/src/commonMain/.../data/InMemoryRankingRepository.kt` |
+| Are you really honest? confessions, room prompts, verdicts | `feature/honest/src/commonMain/.../data/InMemoryConfessionRepository.kt` |
+| You're the judge and jury! cases, aftermaths, verdicts | `feature/judge/src/commonMain/.../data/InMemoryCaseRepository.kt` |
+| Age gate copy | `feature/agegate/src/commonMain/.../ui/AgeGateStrings.kt` |
 
 ## Rules
 
@@ -27,6 +32,9 @@ Copy lives in code, in **English and Portuguese** (`Localized(en = ..., pt = ...
   - `VerdictCopy` has a verdict for every `MoralValue`; verdict titles are distinct.
   - Tests pin the deck sizes (50 prejudice, 49 moral, 36 taboo) and the count of prejudice dilemmas with a norm:
     update them when you add dilemmas.
+  - The other games' tests pin their card ids (`question-61..128`, `ranking-179..194`, `confession-195..232`,
+    `case-233..272`): update the ranges when you add cards. Rankings have 3..8 distinct items; yes/no cards
+    have 0 (open) or 2..4 answers; judge cases have two different rulings.
 - **Dilemma tone**: the dilemmas come from the author's packs and keep their themes (see AGENTS.md
   "Content"); translate faithfully and don't soften them. No "right answer" in the copy.
 - **Original copy tone** (lobby, verdicts, reflections): dark and absurd, aimed at the player, bureaucracy

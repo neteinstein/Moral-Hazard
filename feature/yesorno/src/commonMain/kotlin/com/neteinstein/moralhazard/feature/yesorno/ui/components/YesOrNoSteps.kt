@@ -9,6 +9,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -23,8 +24,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.neteinstein.moralhazard.core.designsystem.ui.components.AccentStrip
 import com.neteinstein.moralhazard.core.designsystem.ui.components.ChoiceCard
+import com.neteinstein.moralhazard.core.designsystem.ui.components.ConfettiBurst
 import com.neteinstein.moralhazard.core.designsystem.ui.components.HazardMeter
 import com.neteinstein.moralhazard.core.designsystem.ui.components.ResultPanel
+import com.neteinstein.moralhazard.core.designsystem.ui.components.popIn
+import com.neteinstein.moralhazard.core.designsystem.ui.components.wiggle
 import com.neteinstein.moralhazard.core.designsystem.ui.i18n.text
 import com.neteinstein.moralhazard.core.designsystem.ui.theme.MhTheme
 import com.neteinstein.moralhazard.feature.yesorno.domain.model.DealtQuestion
@@ -123,7 +127,15 @@ private fun QuestionCard(
     val accent = MhTheme.accents.yellow
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SectionLabel(YesOrNoStrings.cardOf(number, total).text(), color = accent)
-        Text(question.text.text(), style = MaterialTheme.typography.headlineSmall)
+        Text(
+            question.text.text(),
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.wiggle(
+                response?.takeIf {
+                    it.passed
+                }
+            )
+        )
         if (question.isOpen) {
             Text(
                 YesOrNoStrings.OpenHint.text(),
@@ -152,7 +164,7 @@ private fun QuestionCard(
             }
         }
         AnimatedVisibility(visible = response != null, enter = fadeIn() + expandVertically()) {
-            StripCard(accent = accent) {
+            StripCard(accent = accent, modifier = Modifier.popIn(response)) {
                 SectionLabel((if (response?.passed == true) YesOrNoStrings.YouPassed else YesOrNoStrings.Why).text(), color = accent)
                 Text(
                     (if (response?.passed == true) YesOrNoStrings.PassReflection else card.why).text(),
@@ -165,26 +177,34 @@ private fun QuestionCard(
 
 @Composable
 internal fun SummaryStep(summary: Summary, onPlayAgain: () -> Unit, onChangeLength: () -> Unit, onBack: () -> Unit) {
-    StepColumn {
-        ResultPanel(
-            kicker = YesOrNoStrings.VerdictKicker.text(),
-            title = summary.verdict.title.text(),
-            body = summary.verdict.description.text(),
-            primaryAction = YesOrNoStrings.PlayAgain.text(),
-            onPrimary = onPlayAgain,
-            secondaryAction = YesOrNoStrings.BackToLobby.text(),
-            onSecondary = onBack,
-        )
-        StripCard(accent = MhTheme.accents.yellow) {
-            Text(YesOrNoStrings.tally(summary.answered, summary.passed).text(), style = MaterialTheme.typography.titleMedium)
-            if (summary.yesNoAnswered > 0) {
-                Text(
-                    YesOrNoStrings.yesTally(summary.yes, summary.yesNoAnswered).text(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+    Box {
+        StepColumn {
+            ResultPanel(
+                kicker = YesOrNoStrings.VerdictKicker.text(),
+                title = summary.verdict.title.text(),
+                body = summary.verdict.description.text(),
+                primaryAction = YesOrNoStrings.PlayAgain.text(),
+                onPrimary = onPlayAgain,
+                secondaryAction = YesOrNoStrings.BackToLobby.text(),
+                onSecondary = onBack,
+            )
+            StripCard(accent = MhTheme.accents.yellow) {
+                Text(YesOrNoStrings.tally(summary.answered, summary.passed).text(), style = MaterialTheme.typography.titleMedium)
+                if (summary.yesNoAnswered > 0) {
+                    Text(
+                        YesOrNoStrings.yesTally(summary.yes, summary.yesNoAnswered).text(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
+            SecondaryAction(YesOrNoStrings.ChangeLength.text(), onClick = onChangeLength)
         }
-        SecondaryAction(YesOrNoStrings.ChangeLength.text(), onClick = onChangeLength)
+        ConfettiBurst(
+            trigger = 1,
+            colors = listOf(MhTheme.accents.yellow, MhTheme.accents.orange, MhTheme.accents.violet),
+            modifier = Modifier.matchParentSize(),
+            pieces = 70
+        )
     }
 }
