@@ -29,11 +29,12 @@ class LesserEvilTest {
     // Content
 
     @Test
-    fun bothPacksAreImported() {
+    fun everyPackIsImported() {
         val sizes = GetDeckSizesUseCase(repository)()
         assertEquals(50, sizes[Deck.Prejudice])
         // Moral #11 repeats prejudice #1, so it is only kept once.
         assertEquals(49, sizes[Deck.Moral])
+        assertEquals(36, sizes[Deck.Taboo])
     }
 
     @Test
@@ -188,6 +189,13 @@ class LesserEvilTest {
     }
 
     @Test
+    fun tabooValuesCountTowardsThePortrait() {
+        val dilemma = Dilemma("t", Deck.Taboo, text("t"), text("?"), listOf(valued(MoralValue.Compassion), valued(MoralValue.Principle)))
+        val result = portrait(listOf(Answer(dilemma, dilemma.options[0])))
+        assertEquals(copy.values[MoralValue.Compassion], result.valueVerdict)
+    }
+
+    @Test
     fun tiedValuesAreTorn() {
         val dilemma = moral("m", valued(MoralValue.Principle), valued(MoralValue.Compassion))
         val result = portrait(listOf(Answer(dilemma, dilemma.options[0]), Answer(dilemma, dilemma.options[1])))
@@ -222,10 +230,12 @@ class LesserEvilTest {
         val viewModel = viewModel()
         assertEquals(Deck.entries.toSet(), viewModel.state.value.decks)
         viewModel.toggleDeck(Deck.Moral)
+        viewModel.toggleDeck(Deck.Taboo)
         assertEquals(setOf(Deck.Prejudice), viewModel.state.value.decks)
         viewModel.toggleDeck(Deck.Prejudice) // ignored: last deck
         assertEquals(setOf(Deck.Prejudice), viewModel.state.value.decks)
         viewModel.toggleDeck(Deck.Moral)
+        viewModel.toggleDeck(Deck.Taboo)
         assertEquals(Deck.entries.toSet(), viewModel.state.value.decks)
     }
 
@@ -235,9 +245,9 @@ class LesserEvilTest {
             LesserEvilViewModel(StartRoundUseCase(repository, Random(0)), DrawPortraitUseCase(repository), GetDeckSizesUseCase(repository))
         assertEquals(10, viewModel.state.value.plannedSize)
         viewModel.selectRoundLength(RoundLength.Everything)
-        assertEquals(99, viewModel.state.value.plannedSize)
+        assertEquals(135, viewModel.state.value.plannedSize)
         viewModel.toggleDeck(Deck.Prejudice)
-        assertEquals(49, viewModel.state.value.plannedSize)
+        assertEquals(85, viewModel.state.value.plannedSize)
     }
 
     @Test

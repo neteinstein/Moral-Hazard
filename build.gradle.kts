@@ -16,8 +16,13 @@ dependencies {
     kover(projects.composeApp)
     kover(projects.core.designsystem)
     kover(projects.core.i18n)
+    kover(projects.feature.agegate)
     kover(projects.feature.home)
     kover(projects.feature.dilemma)
+    kover(projects.feature.yesorno)
+    kover(projects.feature.ranking)
+    kover(projects.feature.honest)
+    kover(projects.feature.judge)
     kover(projects.feature.settings)
 }
 

@@ -83,6 +83,7 @@ internal fun StripCard(accent: Color, modifier: Modifier = Modifier, content: @C
 internal fun Deck.color(): Color = when (this) {
     Deck.Prejudice -> MhTheme.accents.violet
     Deck.Moral -> MhTheme.accents.red
+    Deck.Taboo -> MhTheme.accents.orange
 }
 
 @Composable

@@ -41,6 +41,11 @@ include(":core:designsystem")
 include(":core:i18n")
 
 // One module per feature
+include(":feature:agegate")
 include(":feature:home")
 include(":feature:dilemma")
+include(":feature:yesorno")
+include(":feature:ranking")
+include(":feature:honest")
+include(":feature:judge")
 include(":feature:settings")

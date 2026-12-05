@@ -1,5 +1,10 @@
 package com.neteinstein.moralhazard.di
 
+import com.neteinstein.moralhazard.feature.agegate.data.SettingsAgeGateRepository
+import com.neteinstein.moralhazard.feature.agegate.domain.repository.AgeGateRepository
+import com.neteinstein.moralhazard.feature.agegate.domain.usecase.ConfirmAdultUseCase
+import com.neteinstein.moralhazard.feature.agegate.domain.usecase.IsAdultConfirmedUseCase
+import com.neteinstein.moralhazard.feature.agegate.ui.screens.AgeGateViewModel
 import com.neteinstein.moralhazard.feature.dilemma.data.InMemoryDilemmaRepository
 import com.neteinstein.moralhazard.feature.dilemma.domain.repository.DilemmaRepository
 import com.neteinstein.moralhazard.feature.dilemma.domain.usecase.DrawPortraitUseCase
@@ -10,6 +15,21 @@ import com.neteinstein.moralhazard.feature.home.data.StaticGameCatalogRepository
 import com.neteinstein.moralhazard.feature.home.domain.repository.GameCatalogRepository
 import com.neteinstein.moralhazard.feature.home.domain.usecase.GetHomeFeedUseCase
 import com.neteinstein.moralhazard.feature.home.ui.screens.HomeViewModel
+import com.neteinstein.moralhazard.feature.honest.data.InMemoryConfessionRepository
+import com.neteinstein.moralhazard.feature.honest.domain.repository.ConfessionRepository
+import com.neteinstein.moralhazard.feature.honest.domain.usecase.DealConfessionsUseCase
+import com.neteinstein.moralhazard.feature.honest.domain.usecase.SummariseConfessionsUseCase
+import com.neteinstein.moralhazard.feature.honest.ui.screens.HonestViewModel
+import com.neteinstein.moralhazard.feature.judge.data.InMemoryCaseRepository
+import com.neteinstein.moralhazard.feature.judge.domain.repository.CaseRepository
+import com.neteinstein.moralhazard.feature.judge.domain.usecase.DealCasesUseCase
+import com.neteinstein.moralhazard.feature.judge.domain.usecase.SummariseRulingsUseCase
+import com.neteinstein.moralhazard.feature.judge.ui.screens.JudgeViewModel
+import com.neteinstein.moralhazard.feature.ranking.data.InMemoryRankingRepository
+import com.neteinstein.moralhazard.feature.ranking.domain.repository.RankingRepository
+import com.neteinstein.moralhazard.feature.ranking.domain.usecase.DealRankingsUseCase
+import com.neteinstein.moralhazard.feature.ranking.domain.usecase.SummariseRankingsUseCase
+import com.neteinstein.moralhazard.feature.ranking.ui.screens.RankingViewModel
 import com.neteinstein.moralhazard.feature.settings.data.SettingsPreferencesRepository
 import com.neteinstein.moralhazard.feature.settings.domain.repository.PreferencesRepository
 import com.neteinstein.moralhazard.feature.settings.domain.usecase.ObserveLanguageModeUseCase
@@ -17,6 +37,11 @@ import com.neteinstein.moralhazard.feature.settings.domain.usecase.ObserveThemeM
 import com.neteinstein.moralhazard.feature.settings.domain.usecase.SetLanguageModeUseCase
 import com.neteinstein.moralhazard.feature.settings.domain.usecase.SetThemeModeUseCase
 import com.neteinstein.moralhazard.feature.settings.ui.screens.SettingsViewModel
+import com.neteinstein.moralhazard.feature.yesorno.data.InMemoryQuestionRepository
+import com.neteinstein.moralhazard.feature.yesorno.domain.repository.QuestionRepository
+import com.neteinstein.moralhazard.feature.yesorno.domain.usecase.DealQuestionsUseCase
+import com.neteinstein.moralhazard.feature.yesorno.domain.usecase.SummariseUseCase
+import com.neteinstein.moralhazard.feature.yesorno.ui.screens.YesOrNoViewModel
 import com.neteinstein.moralhazard.ui.AppViewModel
 import com.russhwolf.settings.Settings
 import kotlin.random.Random
@@ -39,6 +64,12 @@ val appModule: Module = module {
     // App shell
     viewModelOf(::AppViewModel)
 
+    // Feature: age gate
+    singleOf(::SettingsAgeGateRepository) bind AgeGateRepository::class
+    factoryOf(::IsAdultConfirmedUseCase)
+    factoryOf(::ConfirmAdultUseCase)
+    viewModelOf(::AgeGateViewModel)
+
     // Feature: home
     singleOf(::StaticGameCatalogRepository) bind GameCatalogRepository::class
     factoryOf(::GetHomeFeedUseCase)
@@ -50,6 +81,30 @@ val appModule: Module = module {
     factoryOf(::GetDeckSizesUseCase)
     factoryOf(::DrawPortraitUseCase)
     viewModelOf(::LesserEvilViewModel)
+
+    // Feature: Yes or No? Why?
+    singleOf(::InMemoryQuestionRepository) bind QuestionRepository::class
+    factoryOf(::DealQuestionsUseCase)
+    factoryOf(::SummariseUseCase)
+    viewModelOf(::YesOrNoViewModel)
+
+    // Feature: Rank them!
+    singleOf(::InMemoryRankingRepository) bind RankingRepository::class
+    factoryOf(::DealRankingsUseCase)
+    factoryOf(::SummariseRankingsUseCase)
+    viewModelOf(::RankingViewModel)
+
+    // Feature: Are you really honest?
+    singleOf(::InMemoryConfessionRepository) bind ConfessionRepository::class
+    factoryOf(::DealConfessionsUseCase)
+    factoryOf(::SummariseConfessionsUseCase)
+    viewModelOf(::HonestViewModel)
+
+    // Feature: You're the judge and jury!
+    singleOf(::InMemoryCaseRepository) bind CaseRepository::class
+    factoryOf(::DealCasesUseCase)
+    factoryOf(::SummariseRulingsUseCase)
+    viewModelOf(::JudgeViewModel)
 
     // Feature: settings
     singleOf(::SettingsPreferencesRepository) bind PreferencesRepository::class

@@ -2,16 +2,19 @@ package com.neteinstein.moralhazard.feature.dilemma.domain.model
 
 import com.neteinstein.moralhazard.core.i18n.Localized
 
-/** The two packs the dilemmas come from. */
+/** The packs the dilemmas come from. */
 enum class Deck {
     /** Two equally competent candidates who differ in one visible or social trait. */
     Prejudice,
 
     /** Dilemmas with no clean way out: every option sacrifices something. */
     Moral,
+
+    /** Uncomfortable questions people usually only answer in their heads. Valued like [Moral]. */
+    Taboo,
 }
 
-/** The value an option in the [Deck.Moral] deck puts first. Used to sketch the player's hierarchy of values. */
+/** The value an option in the [Deck.Moral] and [Deck.Taboo] decks puts first. Used to sketch the player's hierarchy of values. */
 enum class MoralValue {
     /** Family, friends, the people who are "yours". */
     Loyalty,
@@ -34,7 +37,7 @@ enum class MoralValue {
 
 data class DilemmaOption(
     val text: Localized,
-    /** Only in the [Deck.Moral] deck: the value this option puts first. */
+    /** Only in the [Deck.Moral] and [Deck.Taboo] decks: the value this option puts first. */
     val value: MoralValue? = null,
     /** Only in the [Deck.Prejudice] deck: true for the candidate who fits the social "norm". */
     val normative: Boolean = false,
@@ -55,9 +58,9 @@ data class Dilemma(
                 require(options.count { it.normative } <= 1) { "$id: at most one normative candidate" }
             }
 
-            Deck.Moral -> {
-                require(options.all { it.value != null }) { "$id: every moral option needs a value" }
-                require(options.none { it.normative }) { "$id: moral options are never normative" }
+            Deck.Moral, Deck.Taboo -> {
+                require(options.all { it.value != null }) { "$id: every option needs a value" }
+                require(options.none { it.normative }) { "$id: valued options are never normative" }
             }
         }
     }
@@ -88,7 +91,7 @@ data class VerdictCopy(
     val splitDownTheMiddle: Verdict,
     val comfortZone: Verdict,
     val factorySettings: Verdict,
-    /** Moral deck: the value that won most often, or [torn] when there's a tie at the top. */
+    /** Moral and Taboo decks: the value that won most often, or [torn] when there's a tie at the top. */
     val values: Map<MoralValue, Verdict>,
     val torn: Verdict,
     /** Refusing often, or refusing everything. */
@@ -110,7 +113,7 @@ data class Portrait(
     val refused: Int,
     /** Prejudice deck: how often the player picked the "normative" candidate when there was one. */
     val norm: NormLeaning?,
-    /** Moral deck: how many times each value won, most chosen first. Zero counts included. */
+    /** Moral and Taboo decks: how many times each value won, most chosen first. Zero counts included. */
     val values: List<ValueCount>,
     val valueVerdict: Verdict?,
     val refusalVerdict: Verdict?,

@@ -4,13 +4,18 @@ Guidance for humans and coding agents working in this repo. Read it all before y
 the **Gotchas** section exists because each item has bitten someone.
 
 Moral Hazard is a home for small **dark-humour games** for Android, iOS and Web, built from one
-Kotlin Multiplatform codebase. Today it ships one game (more are planned, each as its own feature module):
+Kotlin Multiplatform codebase. Today it ships five games, each in its own feature module:
 
 | Game | Module | What it is |
 |---|---|---|
-| The Lesser Evil | `:feature:dilemma` | 99 dilemmas with no good answer from the author's two packs: 50 "equally qualified" hiring dilemmas that surface prejudice and 49 moral dilemmas. Pick decks and round length, choose (or refuse), get a reflection question, and end with a portrait: how often you picked the "norm", which values you put first, how often you dodged. |
+| The Lesser Evil | `:feature:dilemma` | 135 dilemmas with no good answer from the author's packs: 50 "equally qualified" hiring dilemmas that surface prejudice, 49 moral dilemmas and 36 "taboo" questions. Pick decks and round length, choose (or refuse), get a reflection question, and end with a portrait: how often you picked the "norm", which values you put first, how often you dodged. |
+| Yes or No? Why? | `:feature:yesorno` | 68 "very incorrect" question cards (#61-#128). Answer with the card's buttons (Yes/No or the alternatives it names) or out loud for open questions, or pass; then justify yourself. Verdict by how often you passed. |
+| Rank them! | `:feature:ranking` | 16 cards (#179-#194) of six things to put in order. Drag rows (handle or long-press) or use the arrows, lock in, defend it. Verdict by how much of the dealt order you changed. |
+| Are you really honest? | `:feature:honest` | 38 confessions (#195-#232) made out loud; the room stamps each Believed or Doubted, or you plead the fifth. Verdict by credibility. |
+| You're the judge and jury! | `:feature:judge` | 40 cases (#233-#272), each with two huge ruling buttons in blue and yellow (never green/red: neither ruling is the good one). Recusing is allowed. Verdict by how often you recused. |
 
-Plus `:feature:home` (game lobby) and `:feature:settings` (light/dark/system theme and System/English/Português
+Plus `:feature:agegate` (the 18+ warning shown until an adult confirms; minors get a dilemma whose "let me in"
+answers dodge forever), `:feature:home` (game lobby) and `:feature:settings` (light/dark/system theme and System/English/Português
 language, both persisted). Everything is in English and Portuguese (see **i18n**).
 
 ## Stack
@@ -41,7 +46,7 @@ core/designsystem/     Theme (black palette, MhTheme.accents strip colours, typo
                        light/dark), LocalAppLanguage + Localized.text(), shared components (MhBackground,
                        AccentStrip, ChoiceCard, HazardMeter, ResultPanel, GameGlyph, MhIcons...).
                        Re-exports core/i18n (api).
-feature/<name>/        One module per feature: home, dilemma, settings.
+feature/<name>/        One module per feature: agegate, home, dilemma, yesorno, ranking, honest, judge, settings.
 build-logic/           Included build with convention plugins (moralhazard.kmp.library/compose/feature).
 iosApp/                Hand-authored Xcode project (see Gotchas).
 scripts/               CI helpers and offline-check.sh for sandboxed agents.
@@ -168,13 +173,21 @@ on the JVM with tiny stubs. It does **not** compile Compose UI, Android, iOS or 
 The canonical copy is the data layer, `feature/*/src/commonMain/.../data/*.kt`, in English and Portuguese.
 When adding content follow `.claude/skills/add-game-content`.
 
+**Yes or No? Why?, Rank them!, Are you really honest? and You're the judge and jury!** use the author's later
+cards (#61-#128, #179-#194, #195-#232, #233-#272). Ids keep that numbering (`question-NN`, `ranking-NN`,
+`confession-NN`, `case-NN`). Same rule as the dilemmas: faithful to the Portuguese original, only obvious typos
+corrected. Answer-button labels, top/bottom labels of rankings, and every prompt and verdict around the cards
+are in-repo writing.
+
 **The Lesser Evil's dilemmas** (`feature/dilemma/.../data/InMemoryDilemmaRepository.kt`) are imported from the
 author's own packs *50 Dilemas para Identificar Preconceitos* and *50 Dilemas Morais Sem Resposta Boa*
 (Portuguese original, English translated in-repo). They deliberately cover sensitive themes (disability,
 race, religion, sexuality, immigration...) as self-reflection and discussion prompts: there is no right
 answer and the game never says one is. Don't soften, censor or "fix" them; keep them faithful to the packs
 (only obvious typos were corrected). Moral #11 duplicates prejudice #1 and is kept once. The `MoralValue`
-tags and `normative` flags are the in-repo reading that drives the end-of-round portrait.
+tags and `normative` flags are the in-repo reading that drives the end-of-round portrait. The **Taboo** deck
+(`taboo-NN`, numbered as in the author's list, gaps are questions not imported) works like the moral deck: every
+option carries a `MoralValue`.
 
 **Everything else** (lobby, UI copy, reflection questions, verdicts) is **original writing authored in this
 repo**. Keep its tone dark, absurd, aimed at the player or at institutions, never mocking real people or

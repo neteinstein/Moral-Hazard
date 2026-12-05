@@ -48,7 +48,7 @@ class DrawPortraitUseCase(private val repository: DilemmaRepository) {
         val pickedNorm = chosen.filter { (dilemma, _) ->
             dilemma.deck == Deck.Prejudice && dilemma.hasNorm
         }.map { (_, option) -> option.normative }
-        val values = valueCounts(chosen.filter { (dilemma, _) -> dilemma.deck == Deck.Moral }.mapNotNull { (_, option) -> option.value })
+        val values = valueCounts(chosen.mapNotNull { (_, option) -> option.value })
         val refused = answers.count { it.refused }
         return Portrait(
             total = answers.size,
