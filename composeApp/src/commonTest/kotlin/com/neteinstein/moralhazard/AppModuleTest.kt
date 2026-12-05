@@ -1,6 +1,7 @@
 package com.neteinstein.moralhazard
 
 import com.neteinstein.moralhazard.di.appModule
+import com.neteinstein.moralhazard.feature.agegate.ui.screens.AgeGateViewModel
 import com.neteinstein.moralhazard.feature.dilemma.ui.screens.LesserEvilViewModel
 import com.neteinstein.moralhazard.feature.home.ui.screens.HomeViewModel
 import com.neteinstein.moralhazard.feature.honest.ui.screens.HonestViewModel
@@ -41,6 +42,7 @@ class AppModuleTest {
         }.koin
 
         assertNotNull(koin.get<AppViewModel>())
+        assertNotNull(koin.get<AgeGateViewModel>())
         assertNotNull(koin.get<HomeViewModel>())
         assertNotNull(koin.get<LesserEvilViewModel>())
         assertNotNull(koin.get<YesOrNoViewModel>())

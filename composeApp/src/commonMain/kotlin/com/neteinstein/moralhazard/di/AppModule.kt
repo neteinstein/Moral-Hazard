@@ -1,5 +1,10 @@
 package com.neteinstein.moralhazard.di
 
+import com.neteinstein.moralhazard.feature.agegate.data.SettingsAgeGateRepository
+import com.neteinstein.moralhazard.feature.agegate.domain.repository.AgeGateRepository
+import com.neteinstein.moralhazard.feature.agegate.domain.usecase.ConfirmAdultUseCase
+import com.neteinstein.moralhazard.feature.agegate.domain.usecase.IsAdultConfirmedUseCase
+import com.neteinstein.moralhazard.feature.agegate.ui.screens.AgeGateViewModel
 import com.neteinstein.moralhazard.feature.dilemma.data.InMemoryDilemmaRepository
 import com.neteinstein.moralhazard.feature.dilemma.domain.repository.DilemmaRepository
 import com.neteinstein.moralhazard.feature.dilemma.domain.usecase.DrawPortraitUseCase
@@ -58,6 +63,12 @@ val appModule: Module = module {
 
     // App shell
     viewModelOf(::AppViewModel)
+
+    // Feature: age gate
+    singleOf(::SettingsAgeGateRepository) bind AgeGateRepository::class
+    factoryOf(::IsAdultConfirmedUseCase)
+    factoryOf(::ConfirmAdultUseCase)
+    viewModelOf(::AgeGateViewModel)
 
     // Feature: home
     singleOf(::StaticGameCatalogRepository) bind GameCatalogRepository::class

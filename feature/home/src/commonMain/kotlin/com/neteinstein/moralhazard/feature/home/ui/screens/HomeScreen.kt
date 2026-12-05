@@ -29,9 +29,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.neteinstein.moralhazard.core.designsystem.ui.components.AccentStrip
+import com.neteinstein.moralhazard.core.designsystem.ui.components.AppMark
 import com.neteinstein.moralhazard.core.designsystem.ui.components.MhBackground
 import com.neteinstein.moralhazard.core.designsystem.ui.components.MhIcons
 import com.neteinstein.moralhazard.core.designsystem.ui.components.MhTopBar
+import com.neteinstein.moralhazard.core.designsystem.ui.components.popIn
 import com.neteinstein.moralhazard.core.designsystem.ui.i18n.text
 import com.neteinstein.moralhazard.core.designsystem.ui.theme.KickerTextStyle
 import com.neteinstein.moralhazard.core.designsystem.ui.theme.MoralHazardTheme
@@ -98,6 +100,7 @@ private fun Header(greeting: String) {
         Modifier.fillMaxWidth().widthIn(max = 640.dp).padding(bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        AppMark(size = 72.dp, modifier = Modifier.popIn(Unit))
         Text(HomeStrings.Kicker.text(), style = KickerTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("Moral\nHazard", style = MaterialTheme.typography.displayLarge)
         AccentStrip()

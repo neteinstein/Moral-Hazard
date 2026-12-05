@@ -16,6 +16,12 @@ class AppNavigator(start: Route = Route.Home) {
         if (current != route) backStack.add(route)
     }
 
+    /** Replaces the whole back stack with [route], e.g. once the age gate lets the player in. */
+    fun resetTo(route: Route) {
+        backStack.clear()
+        backStack.add(route)
+    }
+
     /** @return false when already at the root (the platform should handle back, e.g. close the app). */
     fun back(): Boolean {
         if (backStack.size <= 1) return false

@@ -4,6 +4,9 @@ import com.neteinstein.moralhazard.feature.home.domain.model.GameId
 
 /** Every destination in the app. Keys for the Navigation 3 back stack. */
 sealed interface Route {
+    /** The 18+ warning shown before anything else until the player confirms they're an adult. */
+    data object AgeGate : Route
+
     data object Home : Route
 
     data object Settings : Route

@@ -41,4 +41,13 @@ class AppNavigatorTest {
         assertEquals(routes.size, routes.toSet().size)
         assertFalse(Route.Home in routes || Route.Settings in routes)
     }
+
+    @Test
+    fun resetReplacesTheWholeStack() {
+        val navigator = AppNavigator(start = Route.AgeGate)
+        assertEquals(Route.AgeGate, navigator.current)
+        navigator.resetTo(Route.Home)
+        assertEquals(listOf<Route>(Route.Home), navigator.backStack.toList())
+        assertFalse(navigator.back())
+    }
 }
