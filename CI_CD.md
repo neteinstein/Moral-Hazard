@@ -24,7 +24,7 @@ Two workflows:
 | Lint | ubuntu-latest | `./gradlew ktlintCheck :androidApp:lintDebug` | `lint-reports` |
 | Coverage (Kover) | ubuntu-latest | `./gradlew koverXmlReport koverHtmlReport koverLog` | `coverage` (HTML + XML), summary on the run page |
 | Build · Web (Wasm) | ubuntu-latest | `./gradlew :composeApp:wasmJsBrowserDistribution` | `web-dist` |
-| Build · iOS (simulator) | macos-26 | `xcodebuild -scheme iosApp -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build` (the Xcode Run Script phase compiles the Kotlin framework) | — |
+| Build · iOS (simulator), **disabled for now** (commented out in `ci.yml`) | macos-26 | `xcodebuild -scheme iosApp -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build` (the Xcode Run Script phase compiles the Kotlin framework) | — |
 
 All jobs use JDK 21 (Temurin) and `gradle/actions/setup-gradle` for caching. The release build
 exercises R8 (minify + resource shrinking), so obfuscation problems surface on every PR.
