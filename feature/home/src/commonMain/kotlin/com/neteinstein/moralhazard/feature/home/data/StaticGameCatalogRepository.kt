@@ -37,6 +37,13 @@ class StaticGameCatalogRepository : GameCatalogRepository {
             description = Localized(en = "38 confessions to make out loud. Your friends stamp each one Believed or Doubted.", pt = "38 confissões para fazer em voz alta. Os teus amigos carimbam cada uma: Acreditamos ou Não convence."),
             accent = GameAccent.Violet,
         ),
+        GameInfo(
+            id = GameId.Judge,
+            title = Localized(en = "You're the judge and jury!", pt = "És juiz e júri!"),
+            tagline = Localized(en = "Two rulings. Neither is the good one.", pt = "Duas decisões. Nenhuma é a boa."),
+            description = Localized(en = "40 cases with no clean verdict. Slam one of two huge buttons and live with the ruling.", pt = "40 casos sem veredicto limpo. Carrega num de dois botões enormes e vive com a decisão."),
+            accent = GameAccent.Blue,
+        ),
     )
 
     override fun greetings(): List<Localized> = listOf(

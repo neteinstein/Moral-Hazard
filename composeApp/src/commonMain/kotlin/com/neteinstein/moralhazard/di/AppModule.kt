@@ -15,6 +15,11 @@ import com.neteinstein.moralhazard.feature.honest.domain.repository.ConfessionRe
 import com.neteinstein.moralhazard.feature.honest.domain.usecase.DealConfessionsUseCase
 import com.neteinstein.moralhazard.feature.honest.domain.usecase.SummariseConfessionsUseCase
 import com.neteinstein.moralhazard.feature.honest.ui.screens.HonestViewModel
+import com.neteinstein.moralhazard.feature.judge.data.InMemoryCaseRepository
+import com.neteinstein.moralhazard.feature.judge.domain.repository.CaseRepository
+import com.neteinstein.moralhazard.feature.judge.domain.usecase.DealCasesUseCase
+import com.neteinstein.moralhazard.feature.judge.domain.usecase.SummariseRulingsUseCase
+import com.neteinstein.moralhazard.feature.judge.ui.screens.JudgeViewModel
 import com.neteinstein.moralhazard.feature.ranking.data.InMemoryRankingRepository
 import com.neteinstein.moralhazard.feature.ranking.domain.repository.RankingRepository
 import com.neteinstein.moralhazard.feature.ranking.domain.usecase.DealRankingsUseCase
@@ -83,6 +88,12 @@ val appModule: Module = module {
     factoryOf(::DealConfessionsUseCase)
     factoryOf(::SummariseConfessionsUseCase)
     viewModelOf(::HonestViewModel)
+
+    // Feature: You're the judge and jury!
+    singleOf(::InMemoryCaseRepository) bind CaseRepository::class
+    factoryOf(::DealCasesUseCase)
+    factoryOf(::SummariseRulingsUseCase)
+    viewModelOf(::JudgeViewModel)
 
     // Feature: settings
     singleOf(::SettingsPreferencesRepository) bind PreferencesRepository::class

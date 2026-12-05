@@ -25,6 +25,7 @@ kotlin {
             implementation(projects.feature.yesorno)
             implementation(projects.feature.ranking)
             implementation(projects.feature.honest)
+            implementation(projects.feature.judge)
             implementation(projects.feature.settings)
 
             implementation(libs.lifecycle.viewmodel)

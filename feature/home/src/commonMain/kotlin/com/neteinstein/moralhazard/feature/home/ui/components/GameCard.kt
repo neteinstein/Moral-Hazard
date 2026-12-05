@@ -80,6 +80,7 @@ private fun GameAccent.color(): Color = when (this) {
 
 private fun GameId.glyph(): GlyphKind = when (this) {
     GameId.LesserEvil -> GlyphKind.Fork
+    GameId.Judge -> GlyphKind.Gavel
     GameId.Honest -> GlyphKind.Horns
     GameId.Ranking -> GlyphKind.Podium
     GameId.YesOrNo -> GlyphKind.Cards
