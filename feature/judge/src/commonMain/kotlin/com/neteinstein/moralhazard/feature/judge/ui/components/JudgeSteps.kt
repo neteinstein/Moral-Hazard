@@ -187,7 +187,7 @@ private fun RulingButton(
         animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
         label = "scale",
     )
-    val alpha by animateFloatAsState(if (dimmed) 0.3f else 1f, label = "alpha")
+    val fade by animateFloatAsState(if (dimmed) 0.3f else 1f, label = "fade")
     Box(modifier.fillMaxWidth()) {
         Card(
             onClick = onClick,
@@ -208,7 +208,7 @@ private fun RulingButton(
                     val s = scale * if (enabled) pulse else 1f
                     scaleX = s
                     scaleY = s
-                    this.alpha = alpha
+                    alpha = fade
                 },
         ) {
             Box(Modifier.fillMaxWidth().heightIn(min = 140.dp).padding(20.dp), contentAlignment = Alignment.Center) {
