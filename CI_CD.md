@@ -7,11 +7,11 @@ Two workflows:
   as a workflow artifact.
 - `.github/workflows/release.yml`: releases. Triggers: pushes to `main`, manual dispatch. See **Release**.
 - `.github/workflows/deploy-web.yml`: publishes the web app to **GitHub Pages**
-  (`https://moralhazard.pedrovicente.pt/`) on every push to `main` and on manual dispatch. It builds
+  (`https://moral-hazard.pedrovicente.pt/`) on every push to `main` and on manual dispatch. It builds
   `:composeApp:wasmJsBrowserDistribution` and deploys it with `actions/deploy-pages`. Needs no secrets;
   one-time setup: repo **Settings -> Pages -> Source: GitHub Actions**, and **Custom domain:
-  `moralhazard.pedrovicente.pt`** with **Enforce HTTPS**. The DNS side is a Cloudflare CNAME
-  `moralhazard -> neteinstein.github.io`, **DNS only** (not proxied) so GitHub can issue the certificate.
+  `moral-hazard.pedrovicente.pt`** with **Enforce HTTPS**. The DNS side is a Cloudflare CNAME
+  `moral-hazard -> neteinstein.github.io`, **DNS only** (not proxied) so GitHub can issue the certificate.
   With an Actions-built site the domain lives in the Pages settings, not in a `CNAME` file. Runs independently of the
   signing secrets, so the site updates even before Android releases are configured.
 

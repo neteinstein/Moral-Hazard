@@ -1,9 +1,9 @@
 name: Deploy web
 
 # Builds the Kotlin/Wasm web app and publishes it to GitHub Pages on every push to main
-# (https://moralhazard.pedrovicente.pt/). Independent of release.yml, so it needs no signing secrets.
+# (https://moral-hazard.pedrovicente.pt/). Independent of release.yml, so it needs no signing secrets.
 # One-time setup: repo Settings -> Pages -> Source: "GitHub Actions", Custom domain:
-# moralhazard.pedrovicente.pt (DNS: Cloudflare CNAME -> neteinstein.github.io, DNS only). See CI_CD.md.
+# moral-hazard.pedrovicente.pt (DNS: Cloudflare CNAME -> neteinstein.github.io, DNS only). See CI_CD.md.
 
 on:
   push:
