@@ -10,6 +10,11 @@ import com.neteinstein.moralhazard.feature.home.data.StaticGameCatalogRepository
 import com.neteinstein.moralhazard.feature.home.domain.repository.GameCatalogRepository
 import com.neteinstein.moralhazard.feature.home.domain.usecase.GetHomeFeedUseCase
 import com.neteinstein.moralhazard.feature.home.ui.screens.HomeViewModel
+import com.neteinstein.moralhazard.feature.honest.data.InMemoryConfessionRepository
+import com.neteinstein.moralhazard.feature.honest.domain.repository.ConfessionRepository
+import com.neteinstein.moralhazard.feature.honest.domain.usecase.DealConfessionsUseCase
+import com.neteinstein.moralhazard.feature.honest.domain.usecase.SummariseConfessionsUseCase
+import com.neteinstein.moralhazard.feature.honest.ui.screens.HonestViewModel
 import com.neteinstein.moralhazard.feature.ranking.data.InMemoryRankingRepository
 import com.neteinstein.moralhazard.feature.ranking.domain.repository.RankingRepository
 import com.neteinstein.moralhazard.feature.ranking.domain.usecase.DealRankingsUseCase
@@ -72,6 +77,12 @@ val appModule: Module = module {
     factoryOf(::DealRankingsUseCase)
     factoryOf(::SummariseRankingsUseCase)
     viewModelOf(::RankingViewModel)
+
+    // Feature: Are you really honest?
+    singleOf(::InMemoryConfessionRepository) bind ConfessionRepository::class
+    factoryOf(::DealConfessionsUseCase)
+    factoryOf(::SummariseConfessionsUseCase)
+    viewModelOf(::HonestViewModel)
 
     // Feature: settings
     singleOf(::SettingsPreferencesRepository) bind PreferencesRepository::class

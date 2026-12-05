@@ -30,6 +30,13 @@ class StaticGameCatalogRepository : GameCatalogRepository {
             description = Localized(en = "16 lists of things you'd rather not compare. Drag them into your order, then defend it out loud.", pt = "16 listas de coisas que preferias não comparar. Arrasta-as para a tua ordem e depois defende-a em voz alta."),
             accent = GameAccent.Teal,
         ),
+        GameInfo(
+            id = GameId.Honest,
+            title = Localized(en = "Are you really honest?", pt = "És mesmo honesto?"),
+            tagline = Localized(en = "Confess. The room decides if it counts.", pt = "Confessa. A sala decide se conta."),
+            description = Localized(en = "38 confessions to make out loud. Your friends stamp each one Believed or Doubted.", pt = "38 confissões para fazer em voz alta. Os teus amigos carimbam cada uma: Acreditamos ou Não convence."),
+            accent = GameAccent.Violet,
+        ),
     )
 
     override fun greetings(): List<Localized> = listOf(

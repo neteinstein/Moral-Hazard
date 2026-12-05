@@ -37,7 +37,7 @@ KTS
 cat > "$H/build.gradle.kts" <<'KTS'
 plugins { alias(libs.plugins.kotlin.multiplatform) }
 val repo = file(providers.gradleProperty("repo").get())
-val mods = listOf("core/i18n", "feature/home", "feature/dilemma", "feature/yesorno", "feature/ranking", "feature/settings", "composeApp")
+val mods = listOf("core/i18n", "feature/home", "feature/dilemma", "feature/yesorno", "feature/ranking", "feature/honest", "feature/settings", "composeApp")
 kotlin {
     jvm()
     sourceSets {

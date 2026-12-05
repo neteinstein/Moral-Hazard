@@ -6,7 +6,14 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -16,6 +23,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -124,3 +134,29 @@ private fun mutableFirst() = FirstFlag()
 
 private const val WIGGLE_MS = 340
 private const val BURST_MS = 1100
+
+/** A rubber stamp that slams onto whatever is under it: big, tilted, bordered text that springs down to size. */
+@Composable
+fun Stamp(text: String, color: Color, modifier: Modifier = Modifier, tilt: Float = -12f) {
+    val slam = remember(text) { Animatable(0f) }
+    LaunchedEffect(text) {
+        slam.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow))
+    }
+    Box(
+        modifier
+            .graphicsLayer {
+                val p = slam.value
+                val scale = STAMP_FROM_SCALE + (1f - STAMP_FROM_SCALE) * p
+                scaleX = scale
+                scaleY = scale
+                alpha = p.coerceIn(0f, 1f)
+                rotationZ = tilt
+            }
+            .border(BorderStroke(3.dp, color), RoundedCornerShape(8.dp))
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+    ) {
+        Text(text, color = color, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+    }
+}
+
+private const val STAMP_FROM_SCALE = 2.4f

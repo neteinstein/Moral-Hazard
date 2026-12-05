@@ -14,6 +14,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.neteinstein.moralhazard.feature.dilemma.ui.screens.LesserEvilScreen
 import com.neteinstein.moralhazard.feature.home.ui.screens.HomeScreen
+import com.neteinstein.moralhazard.feature.honest.ui.screens.HonestScreen
 import com.neteinstein.moralhazard.feature.ranking.ui.screens.RankingScreen
 import com.neteinstein.moralhazard.feature.settings.ui.screens.SettingsScreen
 import com.neteinstein.moralhazard.feature.yesorno.ui.screens.YesOrNoScreen
@@ -54,6 +55,7 @@ fun AppNavDisplay(navigator: AppNavigator) {
             }
             entry<Route.Settings> { SettingsScreen(onBack = back) }
             entry<Route.LesserEvil> { LesserEvilScreen(onBack = back) }
+            entry<Route.Honest> { HonestScreen(onBack = back) }
             entry<Route.Ranking> { RankingScreen(onBack = back) }
             entry<Route.YesOrNo> { YesOrNoScreen(onBack = back) }
         },

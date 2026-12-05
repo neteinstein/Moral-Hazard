@@ -10,6 +10,8 @@ sealed interface Route {
 
     data object LesserEvil : Route
 
+    data object Honest : Route
+
     data object Ranking : Route
 
     data object YesOrNo : Route
@@ -17,6 +19,7 @@ sealed interface Route {
 
 fun GameId.toRoute(): Route = when (this) {
     GameId.LesserEvil -> Route.LesserEvil
+    GameId.Honest -> Route.Honest
     GameId.Ranking -> Route.Ranking
     GameId.YesOrNo -> Route.YesOrNo
 }

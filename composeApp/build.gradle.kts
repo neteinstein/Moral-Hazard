@@ -24,6 +24,7 @@ kotlin {
             implementation(projects.feature.dilemma)
             implementation(projects.feature.yesorno)
             implementation(projects.feature.ranking)
+            implementation(projects.feature.honest)
             implementation(projects.feature.settings)
 
             implementation(libs.lifecycle.viewmodel)
