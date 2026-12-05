@@ -23,6 +23,13 @@ class StaticGameCatalogRepository : GameCatalogRepository {
             description = Localized(en = "68 very incorrect questions to answer out loud, in company. Then everyone gets to ask why.", pt = "68 perguntas muito incorretas para responder em voz alta, em companhia. Depois toda a gente pode perguntar porquê."),
             accent = GameAccent.Yellow,
         ),
+        GameInfo(
+            id = GameId.Ranking,
+            title = Localized(en = "Rank them!", pt = "Ordena-os!"),
+            tagline = Localized(en = "Everything is bad. Put it in order.", pt = "Está tudo mal. Põe por ordem."),
+            description = Localized(en = "16 lists of things you'd rather not compare. Drag them into your order, then defend it out loud.", pt = "16 listas de coisas que preferias não comparar. Arrasta-as para a tua ordem e depois defende-a em voz alta."),
+            accent = GameAccent.Teal,
+        ),
     )
 
     override fun greetings(): List<Localized> = listOf(

@@ -10,6 +10,11 @@ import com.neteinstein.moralhazard.feature.home.data.StaticGameCatalogRepository
 import com.neteinstein.moralhazard.feature.home.domain.repository.GameCatalogRepository
 import com.neteinstein.moralhazard.feature.home.domain.usecase.GetHomeFeedUseCase
 import com.neteinstein.moralhazard.feature.home.ui.screens.HomeViewModel
+import com.neteinstein.moralhazard.feature.ranking.data.InMemoryRankingRepository
+import com.neteinstein.moralhazard.feature.ranking.domain.repository.RankingRepository
+import com.neteinstein.moralhazard.feature.ranking.domain.usecase.DealRankingsUseCase
+import com.neteinstein.moralhazard.feature.ranking.domain.usecase.SummariseRankingsUseCase
+import com.neteinstein.moralhazard.feature.ranking.ui.screens.RankingViewModel
 import com.neteinstein.moralhazard.feature.settings.data.SettingsPreferencesRepository
 import com.neteinstein.moralhazard.feature.settings.domain.repository.PreferencesRepository
 import com.neteinstein.moralhazard.feature.settings.domain.usecase.ObserveLanguageModeUseCase
@@ -61,6 +66,12 @@ val appModule: Module = module {
     factoryOf(::DealQuestionsUseCase)
     factoryOf(::SummariseUseCase)
     viewModelOf(::YesOrNoViewModel)
+
+    // Feature: Rank them!
+    singleOf(::InMemoryRankingRepository) bind RankingRepository::class
+    factoryOf(::DealRankingsUseCase)
+    factoryOf(::SummariseRankingsUseCase)
+    viewModelOf(::RankingViewModel)
 
     // Feature: settings
     singleOf(::SettingsPreferencesRepository) bind PreferencesRepository::class

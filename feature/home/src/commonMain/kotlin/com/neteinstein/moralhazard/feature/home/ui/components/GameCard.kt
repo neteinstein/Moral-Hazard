@@ -74,9 +74,12 @@ private fun GameAccent.color(): Color = when (this) {
     GameAccent.Yellow -> MhTheme.accents.yellow
     GameAccent.Teal -> MhTheme.accents.teal
     GameAccent.Violet -> MhTheme.accents.violet
+    GameAccent.Blue -> MhTheme.accents.blue
+    GameAccent.Orange -> MhTheme.accents.orange
 }
 
 private fun GameId.glyph(): GlyphKind = when (this) {
     GameId.LesserEvil -> GlyphKind.Fork
+    GameId.Ranking -> GlyphKind.Podium
     GameId.YesOrNo -> GlyphKind.Cards
 }

@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Hand-drawn glyphs for each game. Drawn in code so they scale crisply and theme with [color]. */
-enum class GlyphKind { Fork, Horns, Tombstone, Cards }
+enum class GlyphKind { Fork, Horns, Tombstone, Cards, Podium, Gavel }
 
 @Composable
 fun GameGlyph(
@@ -33,6 +33,8 @@ fun GameGlyph(
             GlyphKind.Horns -> drawHorns(color, stroke)
             GlyphKind.Tombstone -> drawTombstone(color, stroke)
             GlyphKind.Cards -> drawCards(color, stroke)
+            GlyphKind.Podium -> drawPodium(color, stroke)
+            GlyphKind.Gavel -> drawGavel(color, stroke)
         }
     }
 }
@@ -119,4 +121,31 @@ private fun DrawScope.drawCards(color: Color, stroke: Stroke) {
         drawRoundRect(color, Offset(w * 0.36f, h * 0.14f), cardSize, corner, style = stroke)
         drawRoundRect(color, Offset(w * 0.36f, h * 0.14f), Size(cardSize.width, h * 0.14f), corner)
     }
+}
+
+// Three podium steps, the winner's step solid.
+private fun DrawScope.drawPodium(color: Color, stroke: Stroke) {
+    val w = size.width
+    val h = size.height
+    val corner = CornerRadius(w * 0.04f)
+    drawRoundRect(color, Offset(w * 0.36f, h * 0.3f), Size(w * 0.28f, h * 0.6f), corner)
+    drawRoundRect(color, Offset(w * 0.08f, h * 0.5f), Size(w * 0.28f, h * 0.4f), corner, style = stroke)
+    drawRoundRect(color.copy(alpha = 0.5f), Offset(w * 0.64f, h * 0.64f), Size(w * 0.28f, h * 0.26f), corner, style = stroke)
+    drawCircle(color, radius = w * 0.07f, center = Offset(w * 0.5f, h * 0.16f))
+}
+
+// A gavel mid-swing over its sound block.
+private fun DrawScope.drawGavel(color: Color, stroke: Stroke) {
+    val w = size.width
+    val h = size.height
+    rotate(degrees = -35f, pivot = Offset(w * 0.5f, h * 0.45f)) {
+        drawRoundRect(color, Offset(w * 0.3f, h * 0.18f), Size(w * 0.4f, h * 0.22f), CornerRadius(w * 0.05f))
+        drawLine(color, Offset(w * 0.5f, h * 0.4f), Offset(w * 0.5f, h * 0.82f), strokeWidth = stroke.width, cap = StrokeCap.Round)
+    }
+    drawRoundRect(
+        color = color.copy(alpha = 0.45f),
+        topLeft = Offset(w * 0.5f, h * 0.8f),
+        size = Size(w * 0.42f, h * 0.1f),
+        cornerRadius = CornerRadius(h * 0.04f),
+    )
 }

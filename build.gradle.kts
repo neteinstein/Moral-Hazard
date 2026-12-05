@@ -19,6 +19,7 @@ dependencies {
     kover(projects.feature.home)
     kover(projects.feature.dilemma)
     kover(projects.feature.yesorno)
+    kover(projects.feature.ranking)
     kover(projects.feature.settings)
 }
 
