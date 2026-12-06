@@ -235,5 +235,6 @@ groups. Verdicts describe the player's pattern of choices; they don't declare a 
 
 ## Further reading
 
+- `TECH.md` — stack, module layout, build commands and how the README media (screenshots, /brag video) are made.
 - `CI_CD.md` — pipeline jobs, secrets, signing status per platform.
 - `.claude/skills/` — packaged recurring tasks (new feature module, new game content, offline verification).
