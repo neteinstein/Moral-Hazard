@@ -14,9 +14,13 @@ Kotlin Multiplatform codebase. Today it ships five games, each in its own featur
 | Are you really honest? | `:feature:honest` | 38 confessions (#195-#232) made out loud; the room stamps each Believed or Doubted, or you plead the fifth. Verdict by credibility. |
 | You're the judge and jury! | `:feature:judge` | 40 cases (#233-#272), each with two huge ruling buttons in blue and yellow (never green/red: neither ruling is the good one). Recusing is allowed. Verdict by how often you recused. |
 
-Plus `:feature:agegate` (the 18+ warning shown until an adult confirms; minors get a dilemma whose "let me in"
-answers dodge forever), `:feature:home` (game lobby) and `:feature:settings` (light/dark/system theme and System/English/Português
-language, both persisted). Everything is in English and Portuguese (see **i18n**).
+Plus `:feature:agegate` (the 18+ warning shown until an adult confirms: whoever says they're 18+ must then name
+one of five old objects (floppy disk, cassette, Walkman, rotary phone, VHS tape) drawn on screen; minors get a
+dilemma whose "let me in" answers dodge forever), `:feature:audience` (asked at every start: "Do you want to filter
+according to your audience?"; the groups ticked there are hidden from every game for the session),
+`:feature:home` (game lobby) and `:feature:settings` (light/dark/system theme and System/English/Português
+language, both persisted, plus the hidden groups, to change or show all). Everything is in English and Portuguese
+(see **i18n**).
 
 ## Stack
 
@@ -40,13 +44,16 @@ androidApp/            Android application shell (com.android.application): mani
 composeApp/            KMP library: App() root, Navigation 3 host, AppViewModel, the ONE Koin module
                        (di/AppModule.kt), the platform DI bootstrap (di/InitKoin.kt), iOS
                        MainViewController, Web main(). Produces the iOS framework "ComposeApp" and the
-                       wasm web bundle.
+                       wasm web bundle (webpack.config.d: the Safari 27.2 workaround, see Gotchas).
 core/i18n/             Pure Kotlin: AppLanguage + Localized (text in every language). No Compose.
+core/audience/         Pure Kotlin: the Audience groups a card can be about, AudienceTagged + visibleTo(),
+                       and the session's hidden groups (AudienceRepository, in memory). No Compose.
 core/designsystem/     Theme (black palette, MhTheme.accents strip colours, typography, shapes, animated
                        light/dark), LocalAppLanguage + Localized.text(), shared components (MhBackground,
                        AccentStrip, ChoiceCard, HazardMeter, ResultPanel, GameGlyph, MhIcons...).
                        Re-exports core/i18n (api).
-feature/<name>/        One module per feature: agegate, home, dilemma, yesorno, ranking, honest, judge, settings.
+feature/<name>/        One module per feature: agegate, audience, home, dilemma, yesorno, ranking, honest, judge,
+                       settings.
 build-logic/           Included build with convention plugins (moralhazard.kmp.library/compose/feature).
 iosApp/                Hand-authored Xcode project (see Gotchas).
 scripts/               CI helpers and offline-check.sh for sandboxed agents.
@@ -60,8 +67,10 @@ scripts/               CI helpers and offline-check.sh for sandboxed agents.
 - **One module per feature**: features compile in parallel, can't reach into each other (they never
   depend on one another), and keep their domain/data/ui together. `composeApp` is the only module that
   sees all features; it wires navigation and DI.
-- **`core/designsystem`** (+ `core/i18n`): the only things features share. No domain code lives there;
-  `core/i18n` is plain Kotlin so domain models may hold `Localized` text.
+- **`core/designsystem`** (+ `core/i18n`, `core/audience`): the only things features share. No domain code
+  lives in the design system; `core/i18n` is plain Kotlin so domain models may hold `Localized` text, and
+  `core/audience` is plain Kotlin so every game's cards can carry the groups they are about, and every game
+  can hide the ones the session filtered out.
 
 **Inside every feature module** (commonMain-first, clean architecture):
 
@@ -189,6 +198,18 @@ tags and `normative` flags are the in-repo reading that drives the end-of-round 
 (`taboo-NN`, numbered as in the author's list, gaps are questions not imported) works like the moral deck: every
 option carries a `MoralValue`.
 
+**Audience tags.** Every card about a specific group of people carries those groups (`core/audience`'s
+`Audience`), so the audience filter can hide it. The tags live next to each game's content, in
+`data/*Audience.kt` (`DilemmaAudience.kt`, `QuestionAudience.kt`, `RankingAudience.kt`, `ConfessionAudience.kt`,
+`CaseAudience.kt`): a map from card id to groups, attached by the repository. Tag a card when you add it.
+`composeApp`'s `AudienceTagsTest` reads every card's English text and fails if a card mentions a group (by
+keyword) without carrying it, or if a group tags no card: extend its keywords when you add a group. Topics
+that aren't groups of people (rape, suicide, abortion...) are not tagged.
+
+**The age-gate quiz** (`feature/agegate/.../data/InMemoryRetroQuizRepository.kt`): five objects, each drawn in
+code (`ui/components/RetroDrawing.kt`), with the right answer and three decoys. The decoys are original
+writing, wrong on purpose.
+
 **Everything else** (lobby, UI copy, reflection questions, verdicts) is **original writing authored in this
 repo**. Keep its tone dark, absurd, aimed at the player or at institutions, never mocking real people or
 groups. Verdicts describe the player's pattern of choices; they don't declare a choice right or wrong.
@@ -232,6 +253,18 @@ groups. Verdicts describe the player's pattern of choices; they don't declare a 
 - **Repositories live only in `settings.gradle.kts`.** The mode is not `FAIL_ON_PROJECT_REPOS` because the
   Kotlin/Wasm plugin registers Node.js/Binaryen download repositories itself; don't add repositories in modules.
 - **Configuration cache is on.** Don't read env vars / files eagerly in build scripts; use `providers.*`.
+- **Safari 27.2 white page:** `composeApp/webpack.config.d/skiko-no-tail-call.js` works around WebKit bug
+  329421 (JetBrains CMP-10986). In Safari 27.2, which every iPhone browser uses, an f32/f64 argument of 0 or 1
+  reaches Wasm as NaN once the JIT has optimised a JS function that tail-calls into Wasm. Skiko sends every
+  Skia call through such a wrapper, so the app draws its first frames and then only Skiko's white clear. The
+  plugin rewrites the wrappers in the emitted bundle so the call is not a tail call, and fails the build if it
+  finds no wrapper or leaves one. Playwright's WebKit doesn't have the bug: only a device on 27.2 shows it.
+  The same file is in neteinstein/BatchelorPartyBox and neteinstein/GameBox. Delete it once the Safari
+  versions in use have the WebKit fix.
+- **The audience filter is per session.** `SessionAudienceRepository` is in memory on purpose: the question
+  is asked at every start, and the age gate's answer is the only thing persisted. A deal use case must read
+  the hidden groups when it deals (`visibleTo(audience.hidden.value)`), not when it is built, or a change in
+  Settings won't reach the next round.
 
 ## Further reading
 

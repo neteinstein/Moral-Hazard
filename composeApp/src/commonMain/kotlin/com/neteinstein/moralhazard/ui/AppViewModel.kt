@@ -18,6 +18,9 @@ class AppViewModel(
     val themeMode: StateFlow<ThemeMode> = observeThemeMode()
     val languageMode: StateFlow<LanguageMode> = observeLanguageMode()
 
-    /** Adults who already confirmed go straight to the lobby; everyone else meets the age gate first. */
-    val navigator = AppNavigator(start = if (isAdultConfirmed()) Route.Home else Route.AgeGate)
+    /**
+     * Adults who already confirmed skip the age gate, but every session starts by asking who's in the room
+     * (the hidden groups only last for the session); everyone else meets the age gate first.
+     */
+    val navigator = AppNavigator(start = if (isAdultConfirmed()) Route.Audience else Route.AgeGate)
 }

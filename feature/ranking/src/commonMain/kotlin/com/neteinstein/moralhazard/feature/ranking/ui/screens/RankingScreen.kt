@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.neteinstein.moralhazard.core.audience.SessionAudienceRepository
 import com.neteinstein.moralhazard.core.designsystem.ui.components.MhBackground
 import com.neteinstein.moralhazard.core.designsystem.ui.components.MhTopBar
 import com.neteinstein.moralhazard.core.designsystem.ui.i18n.text
@@ -82,7 +83,7 @@ fun RankingContent(
 @Preview
 @Composable
 private fun RankingPlayingPreview() {
-    val round = DealRankingsUseCase(InMemoryRankingRepository(), Random(1))(size = 3)
+    val round = DealRankingsUseCase(InMemoryRankingRepository(), SessionAudienceRepository(), Random(1))(size = 3)
     MoralHazardTheme(darkTheme = true) {
         RankingContent(
             state = RankingUiState(phase = RankingPhase.Playing, packSize = 16, round = round, order = round.first().dealt),

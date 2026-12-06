@@ -1,9 +1,16 @@
 package com.neteinstein.moralhazard.feature.honest.domain.model
 
+import com.neteinstein.moralhazard.core.audience.Audience
+import com.neteinstein.moralhazard.core.audience.AudienceTagged
 import com.neteinstein.moralhazard.core.i18n.Localized
 
 /** One card: a confession the player has to make out loud. */
-data class Confession(val id: String, val text: Localized)
+data class Confession(
+    val id: String,
+    val text: Localized,
+    /** The groups this card is about, for the session's audience filter. Set by the repository. */
+    override val audience: Set<Audience> = emptySet(),
+) : AudienceTagged
 
 /** A card dealt into a round, with the line that hands the judgement to the room. */
 data class DealtConfession(val confession: Confession, val roomPrompt: Localized)

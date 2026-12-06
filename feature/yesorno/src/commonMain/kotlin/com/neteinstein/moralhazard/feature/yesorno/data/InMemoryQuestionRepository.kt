@@ -13,7 +13,9 @@ import com.neteinstein.moralhazard.feature.yesorno.domain.repository.QuestionRep
  * prompts and verdicts are original writing.
  */
 class InMemoryQuestionRepository : QuestionRepository {
-    override fun questions(): List<Question> = QUESTIONS
+    private val questions = QUESTIONS.map { it.copy(audience = QUESTION_AUDIENCE[it.id].orEmpty()) }
+
+    override fun questions(): List<Question> = questions
 
     override fun yes(): Localized = YES
 

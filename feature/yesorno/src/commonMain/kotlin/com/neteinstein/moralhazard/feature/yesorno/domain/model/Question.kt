@@ -1,5 +1,7 @@
 package com.neteinstein.moralhazard.feature.yesorno.domain.model
 
+import com.neteinstein.moralhazard.core.audience.Audience
+import com.neteinstein.moralhazard.core.audience.AudienceTagged
 import com.neteinstein.moralhazard.core.i18n.Localized
 
 /**
@@ -10,7 +12,9 @@ data class Question(
     val id: String,
     val text: Localized,
     val answers: List<Localized>,
-) {
+    /** The groups this card is about, for the session's audience filter. Set by the repository. */
+    override val audience: Set<Audience> = emptySet(),
+) : AudienceTagged {
     init {
         require(answers.size <= MAX_ANSWERS) { "$id: at most $MAX_ANSWERS answers" }
         require(answers.size != 1) { "$id: a single answer is not a choice" }

@@ -12,7 +12,9 @@ import com.neteinstein.moralhazard.feature.judge.domain.repository.CaseRepositor
  * alternatives each case names; the aftermath lines and verdicts are original writing.
  */
 class InMemoryCaseRepository : CaseRepository {
-    override fun cases(): List<Case> = CASES
+    private val cases = CASES.map { it.copy(audience = CASE_AUDIENCE[it.id].orEmpty()) }
+
+    override fun cases(): List<Case> = cases
 
     override fun aftermaths(): List<Localized> = AFTERMATHS
 

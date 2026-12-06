@@ -1,5 +1,7 @@
 package com.neteinstein.moralhazard.feature.dilemma.domain.model
 
+import com.neteinstein.moralhazard.core.audience.Audience
+import com.neteinstein.moralhazard.core.audience.AudienceTagged
 import com.neteinstein.moralhazard.core.i18n.Localized
 
 /** The packs the dilemmas come from. */
@@ -49,7 +51,9 @@ data class Dilemma(
     val title: Localized,
     val prompt: Localized,
     val options: List<DilemmaOption>,
-) {
+    /** The groups this card is about, for the session's audience filter. Set by the repository. */
+    override val audience: Set<Audience> = emptySet(),
+) : AudienceTagged {
     init {
         require(options.size in MIN_OPTIONS..MAX_OPTIONS) { "$id: needs $MIN_OPTIONS..$MAX_OPTIONS options" }
         when (deck) {

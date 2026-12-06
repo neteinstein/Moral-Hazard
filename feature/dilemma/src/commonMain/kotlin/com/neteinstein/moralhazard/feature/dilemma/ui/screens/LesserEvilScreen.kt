@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.neteinstein.moralhazard.core.audience.SessionAudienceRepository
 import com.neteinstein.moralhazard.core.designsystem.ui.components.MhBackground
 import com.neteinstein.moralhazard.core.designsystem.ui.components.MhTopBar
 import com.neteinstein.moralhazard.core.designsystem.ui.i18n.text
@@ -93,10 +94,14 @@ fun LesserEvilContent(
 @Composable
 private fun LesserEvilPlayingPreview() {
     val repository = InMemoryDilemmaRepository()
-    val round = StartRoundUseCase(repository, Random(1))(Deck.entries.toSet(), size = 3)
+    val round = StartRoundUseCase(repository, SessionAudienceRepository(), Random(1))(Deck.entries.toSet(), size = 3)
     MoralHazardTheme(darkTheme = true) {
         LesserEvilContent(
-            state = LesserEvilUiState(phase = Phase.Playing, deckSizes = GetDeckSizesUseCase(repository)(), round = round),
+            state = LesserEvilUiState(
+                phase = Phase.Playing,
+                deckSizes = GetDeckSizesUseCase(repository, SessionAudienceRepository())(),
+                round = round
+            ),
             onBack = {},
             onToggleDeck = {},
             onSelectLength = {},
@@ -114,7 +119,7 @@ private fun LesserEvilPlayingPreview() {
 private fun LesserEvilSetupPreview() {
     MoralHazardTheme(darkTheme = true) {
         LesserEvilContent(
-            state = LesserEvilUiState(deckSizes = GetDeckSizesUseCase(InMemoryDilemmaRepository())()),
+            state = LesserEvilUiState(deckSizes = GetDeckSizesUseCase(InMemoryDilemmaRepository(), SessionAudienceRepository())()),
             onBack = {},
             onToggleDeck = {},
             onSelectLength = {},

@@ -1,7 +1,10 @@
 package com.neteinstein.moralhazard.feature.ranking
 
+import com.neteinstein.moralhazard.core.audience.Audience
+import com.neteinstein.moralhazard.core.audience.SessionAudienceRepository
 import com.neteinstein.moralhazard.core.i18n.Localized
 import com.neteinstein.moralhazard.feature.ranking.data.InMemoryRankingRepository
+import com.neteinstein.moralhazard.feature.ranking.data.RANKING_AUDIENCE
 import com.neteinstein.moralhazard.feature.ranking.domain.model.DealtRanking
 import com.neteinstein.moralhazard.feature.ranking.domain.model.Ranking
 import com.neteinstein.moralhazard.feature.ranking.domain.model.RankingResult
@@ -81,7 +84,7 @@ class RankingTest {
 
     @Test
     fun dealsDistinctShuffledCards() {
-        val deal = DealRankingsUseCase(repository, Random(2))
+        val deal = DealRankingsUseCase(repository, SessionAudienceRepository(), Random(2))
         val round = deal(size = 6)
         assertEquals(6, round.size)
         assertEquals(6, round.map { it.ranking.id }.toSet().size)
@@ -133,9 +136,43 @@ class RankingTest {
         assertEquals(RoundLength.Short, viewModel.state.value.roundLength)
     }
 
-    private fun viewModel() = RankingViewModel(DealRankingsUseCase(repository, Random(0)), SummariseRankingsUseCase(repository))
+    private fun viewModel() = RankingViewModel(
+        DealRankingsUseCase(repository, SessionAudienceRepository(), Random(0)),
+        SummariseRankingsUseCase(repository)
+    )
 
     private fun text(s: String) = Localized(s)
 
     private fun ranking(id: String, vararg items: String) = Ranking(id, text(id), text("top"), text("bottom"), items.map(::text))
+
+    // Audience
+
+    @Test
+    fun theRepositoryTagsCardsWithTheirAudience() {
+        val ids = repository.rankings().map { it.id }.toSet()
+        assertTrue(ids.containsAll(RANKING_AUDIENCE.keys), "unknown ids: ${RANKING_AUDIENCE.keys - ids}")
+        assertTrue(RANKING_AUDIENCE.values.none { it.isEmpty() })
+        assertEquals(setOf(Audience.EthnicMinorities, Audience.Women), repository.rankings().first { it.id == "ranking-188" }.audience)
+    }
+
+    @Test
+    fun cardsAboutHiddenGroupsAreNeverDealt() {
+        val audience = SessionAudienceRepository()
+        val deal = DealRankingsUseCase(repository, audience, Random(6))
+        val total = repository.rankings().size
+        assertEquals(total, deal.packSize)
+
+        audience.setHidden(setOf(Audience.Dwarfism))
+        val aboutDwarfism = repository.rankings().count { Audience.Dwarfism in it.audience }
+        assertTrue(aboutDwarfism > 0)
+        assertEquals(total - aboutDwarfism, deal.packSize)
+        assertEquals(total - aboutDwarfism, deal(size = null).size)
+        assertTrue(deal(size = null).none { Audience.Dwarfism in it.ranking.audience })
+
+        audience.setHidden(Audience.entries.toSet())
+        assertTrue(deal(size = null).all { it.ranking.audience.isEmpty() })
+
+        audience.setHidden(emptySet())
+        assertEquals(total, deal.packSize)
+    }
 }

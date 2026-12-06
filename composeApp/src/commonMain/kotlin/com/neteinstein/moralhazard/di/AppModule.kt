@@ -1,10 +1,18 @@
 package com.neteinstein.moralhazard.di
 
+import com.neteinstein.moralhazard.core.audience.AudienceRepository
+import com.neteinstein.moralhazard.core.audience.ObserveHiddenAudienceUseCase
+import com.neteinstein.moralhazard.core.audience.SessionAudienceRepository
+import com.neteinstein.moralhazard.core.audience.SetHiddenAudienceUseCase
+import com.neteinstein.moralhazard.feature.agegate.data.InMemoryRetroQuizRepository
 import com.neteinstein.moralhazard.feature.agegate.data.SettingsAgeGateRepository
 import com.neteinstein.moralhazard.feature.agegate.domain.repository.AgeGateRepository
+import com.neteinstein.moralhazard.feature.agegate.domain.repository.RetroQuizRepository
 import com.neteinstein.moralhazard.feature.agegate.domain.usecase.ConfirmAdultUseCase
+import com.neteinstein.moralhazard.feature.agegate.domain.usecase.DealRetroQuizUseCase
 import com.neteinstein.moralhazard.feature.agegate.domain.usecase.IsAdultConfirmedUseCase
 import com.neteinstein.moralhazard.feature.agegate.ui.screens.AgeGateViewModel
+import com.neteinstein.moralhazard.feature.audience.ui.screens.AudienceViewModel
 import com.neteinstein.moralhazard.feature.dilemma.data.InMemoryDilemmaRepository
 import com.neteinstein.moralhazard.feature.dilemma.domain.repository.DilemmaRepository
 import com.neteinstein.moralhazard.feature.dilemma.domain.usecase.DrawPortraitUseCase
@@ -48,6 +56,7 @@ import kotlin.random.Random
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -68,7 +77,15 @@ val appModule: Module = module {
     singleOf(::SettingsAgeGateRepository) bind AgeGateRepository::class
     factoryOf(::IsAdultConfirmedUseCase)
     factoryOf(::ConfirmAdultUseCase)
+    singleOf(::InMemoryRetroQuizRepository) bind RetroQuizRepository::class
+    factoryOf(::DealRetroQuizUseCase)
     viewModelOf(::AgeGateViewModel)
+
+    // Audience: the groups whose cards are hidden this session (core/audience), and the question (feature/audience)
+    singleOf(::SessionAudienceRepository) bind AudienceRepository::class
+    factoryOf(::ObserveHiddenAudienceUseCase)
+    factoryOf(::SetHiddenAudienceUseCase)
+    viewModel { (editing: Boolean) -> AudienceViewModel(get(), get(), editing) }
 
     // Feature: home
     singleOf(::StaticGameCatalogRepository) bind GameCatalogRepository::class

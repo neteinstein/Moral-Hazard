@@ -16,7 +16,9 @@ import com.neteinstein.moralhazard.feature.dilemma.domain.repository.DilemmaRepo
  * the options of the open taboo questions (#2, #5, #6) are the in-repo reading used for the portrait.
  */
 class InMemoryDilemmaRepository : DilemmaRepository {
-    override fun dilemmas(): List<Dilemma> = PREJUDICE + MORAL + TABOO
+    private val dilemmas = (PREJUDICE + MORAL + TABOO).map { it.copy(audience = DILEMMA_AUDIENCE[it.id].orEmpty()) }
+
+    override fun dilemmas(): List<Dilemma> = dilemmas
 
     override fun reflections(deck: Deck): List<Localized> = when (deck) {
         Deck.Prejudice -> PREJUDICE_REFLECTIONS

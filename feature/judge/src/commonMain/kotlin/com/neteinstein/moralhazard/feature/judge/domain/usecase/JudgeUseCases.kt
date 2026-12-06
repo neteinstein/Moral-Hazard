@@ -1,24 +1,30 @@
 package com.neteinstein.moralhazard.feature.judge.domain.usecase
 
+import com.neteinstein.moralhazard.core.audience.AudienceRepository
+import com.neteinstein.moralhazard.core.audience.visibleTo
 import com.neteinstein.moralhazard.feature.judge.domain.model.DealtCase
 import com.neteinstein.moralhazard.feature.judge.domain.model.Ruling
 import com.neteinstein.moralhazard.feature.judge.domain.model.Summary
 import com.neteinstein.moralhazard.feature.judge.domain.repository.CaseRepository
 import kotlin.random.Random
 
-/** Deals a shuffled docket of distinct cases. */
+/** Deals a shuffled docket of distinct cases, leaving out the ones about groups hidden this session. */
 class DealCasesUseCase(
     private val repository: CaseRepository,
+    private val audience: AudienceRepository,
     private val random: Random,
 ) {
-    val packSize: Int get() = repository.cases().size
+    /** How many cases the docket holds once the hidden groups' cases are left out. */
+    val packSize: Int get() = visible().size
 
     /** @param size how many cases to deal; null deals the whole docket. */
     operator fun invoke(size: Int?): List<DealtCase> {
-        val pool = repository.cases().shuffled(random)
+        val pool = visible().shuffled(random)
         val aftermaths = repository.aftermaths()
         return pool.take(size ?: pool.size).map { DealtCase(it, aftermaths.random(random)) }
     }
+
+    private fun visible() = repository.cases().visibleTo(audience.hidden.value)
 }
 
 /** Sums up the session: how often the judge actually judged. */

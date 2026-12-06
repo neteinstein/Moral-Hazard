@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.neteinstein.moralhazard.core.audience.SessionAudienceRepository
 import com.neteinstein.moralhazard.core.designsystem.ui.components.MhBackground
 import com.neteinstein.moralhazard.core.designsystem.ui.components.MhTopBar
 import com.neteinstein.moralhazard.core.designsystem.ui.i18n.text
@@ -81,7 +82,7 @@ fun HonestContent(
 @Preview
 @Composable
 private fun HonestPlayingPreview() {
-    val round = DealConfessionsUseCase(InMemoryConfessionRepository(), Random(1))(size = 3)
+    val round = DealConfessionsUseCase(InMemoryConfessionRepository(), SessionAudienceRepository(), Random(1))(size = 3)
     MoralHazardTheme(darkTheme = true) {
         HonestContent(
             state = HonestUiState(phase = HonestPhase.Playing, packSize = 38, round = round),

@@ -7,6 +7,12 @@ sealed interface Route {
     /** The 18+ warning shown before anything else until the player confirms they're an adult. */
     data object AgeGate : Route
 
+    /** "Do you want to filter according to your audience?", asked at the start of every session, then the lobby. */
+    data object Audience : Route
+
+    /** The same checklist of groups to hide, opened from Settings. */
+    data object EditAudience : Route
+
     data object Home : Route
 
     data object Settings : Route
