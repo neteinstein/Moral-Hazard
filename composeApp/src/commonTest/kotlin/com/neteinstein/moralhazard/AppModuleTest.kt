@@ -2,6 +2,7 @@ package com.neteinstein.moralhazard
 
 import com.neteinstein.moralhazard.di.appModule
 import com.neteinstein.moralhazard.feature.agegate.ui.screens.AgeGateViewModel
+import com.neteinstein.moralhazard.feature.audience.ui.screens.AudienceViewModel
 import com.neteinstein.moralhazard.feature.dilemma.ui.screens.LesserEvilViewModel
 import com.neteinstein.moralhazard.feature.home.ui.screens.HomeViewModel
 import com.neteinstein.moralhazard.feature.honest.ui.screens.HonestViewModel
@@ -21,6 +22,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import org.koin.core.parameter.parametersOf
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 
@@ -43,6 +45,8 @@ class AppModuleTest {
 
         assertNotNull(koin.get<AppViewModel>())
         assertNotNull(koin.get<AgeGateViewModel>())
+        assertNotNull(koin.get<AudienceViewModel> { parametersOf(false) })
+        assertNotNull(koin.get<AudienceViewModel> { parametersOf(true) })
         assertNotNull(koin.get<HomeViewModel>())
         assertNotNull(koin.get<LesserEvilViewModel>())
         assertNotNull(koin.get<YesOrNoViewModel>())

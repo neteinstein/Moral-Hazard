@@ -12,7 +12,9 @@ import com.neteinstein.moralhazard.feature.ranking.domain.repository.RankingRepo
  * verdicts are original writing.
  */
 class InMemoryRankingRepository : RankingRepository {
-    override fun rankings(): List<Ranking> = RANKINGS
+    private val rankings = RANKINGS.map { it.copy(audience = RANKING_AUDIENCE[it.id].orEmpty()) }
+
+    override fun rankings(): List<Ranking> = rankings
 
     override fun justifyPrompts(): List<Localized> = JUSTIFY_PROMPTS
 

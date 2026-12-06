@@ -13,6 +13,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.neteinstein.moralhazard.feature.agegate.ui.screens.AgeGateScreen
+import com.neteinstein.moralhazard.feature.audience.ui.screens.AudienceScreen
 import com.neteinstein.moralhazard.feature.dilemma.ui.screens.LesserEvilScreen
 import com.neteinstein.moralhazard.feature.home.ui.screens.HomeScreen
 import com.neteinstein.moralhazard.feature.honest.ui.screens.HonestScreen
@@ -49,14 +50,16 @@ fun AppNavDisplay(navigator: AppNavigator) {
             fadeIn(tween(NAV_ANIM_MS)) togetherWith (scaleOut(targetScale = 0.9f) + fadeOut())
         },
         entryProvider = entryProvider {
-            entry<Route.AgeGate> { AgeGateScreen(onAdmitted = { navigator.resetTo(Route.Home) }) }
+            entry<Route.AgeGate> { AgeGateScreen(onAdmitted = { navigator.resetTo(Route.Audience) }) }
+            entry<Route.Audience> { AudienceScreen(editing = false, onDone = { navigator.resetTo(Route.Home) }) }
+            entry<Route.EditAudience> { AudienceScreen(editing = true, onDone = back, onBack = back) }
             entry<Route.Home> {
                 HomeScreen(
                     onGameSelected = { navigator.navigate(it.toRoute()) },
                     onOpenSettings = { navigator.navigate(Route.Settings) },
                 )
             }
-            entry<Route.Settings> { SettingsScreen(onBack = back) }
+            entry<Route.Settings> { SettingsScreen(onBack = back, onChangeAudience = { navigator.navigate(Route.EditAudience) }) }
             entry<Route.LesserEvil> { LesserEvilScreen(onBack = back) }
             entry<Route.Judge> { JudgeScreen(onBack = back) }
             entry<Route.Honest> { HonestScreen(onBack = back) }

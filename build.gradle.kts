@@ -14,9 +14,11 @@ plugins {
 
 dependencies {
     kover(projects.composeApp)
+    kover(projects.core.audience)
     kover(projects.core.designsystem)
     kover(projects.core.i18n)
     kover(projects.feature.agegate)
+    kover(projects.feature.audience)
     kover(projects.feature.home)
     kover(projects.feature.dilemma)
     kover(projects.feature.yesorno)

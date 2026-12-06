@@ -1,5 +1,7 @@
 package com.neteinstein.moralhazard.feature.honest.domain.usecase
 
+import com.neteinstein.moralhazard.core.audience.AudienceRepository
+import com.neteinstein.moralhazard.core.audience.visibleTo
 import com.neteinstein.moralhazard.feature.honest.domain.model.DealtConfession
 import com.neteinstein.moralhazard.feature.honest.domain.model.Reaction
 import com.neteinstein.moralhazard.feature.honest.domain.model.Response
@@ -7,19 +9,23 @@ import com.neteinstein.moralhazard.feature.honest.domain.model.Summary
 import com.neteinstein.moralhazard.feature.honest.domain.repository.ConfessionRepository
 import kotlin.random.Random
 
-/** Deals a shuffled round of distinct confessions. */
+/** Deals a shuffled round of distinct confessions, leaving out the ones about groups hidden this session. */
 class DealConfessionsUseCase(
     private val repository: ConfessionRepository,
+    private val audience: AudienceRepository,
     private val random: Random,
 ) {
-    val packSize: Int get() = repository.confessions().size
+    /** How many cards the pack holds once the hidden groups' cards are left out. */
+    val packSize: Int get() = visible().size
 
     /** @param size how many cards to deal; null deals the whole pack. */
     operator fun invoke(size: Int?): List<DealtConfession> {
-        val pool = repository.confessions().shuffled(random)
+        val pool = visible().shuffled(random)
         val prompts = repository.roomPrompts()
         return pool.take(size ?: pool.size).map { DealtConfession(it, prompts.random(random)) }
     }
+
+    private fun visible() = repository.confessions().visibleTo(audience.hidden.value)
 }
 
 /** Turns the room's reactions into a verdict on how honest the player really is. */

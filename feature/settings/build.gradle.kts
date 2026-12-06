@@ -5,6 +5,7 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.core.audience)
             implementation(libs.multiplatform.settings.noarg)
         }
         commonTest.dependencies {

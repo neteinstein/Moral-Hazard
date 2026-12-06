@@ -26,15 +26,17 @@ the pipeline, secrets and signing live in [CI_CD.md](CI_CD.md).
 androidApp/          Android application shell (manifest, MainActivity, Firebase + Koin init, R8 rules)
 composeApp/          KMP library: App() root, Navigation 3 host, the one Koin module, iOS + Web entry points
 core/i18n/           AppLanguage + Localized (pure Kotlin)
+core/audience/       Audience groups + the session's hidden ones (pure Kotlin)
 core/designsystem/   Theme, accents, typography, shared components, MhIcons
-feature/agegate/     18+ gate
+feature/agegate/     18+ gate + "What is this?" quiz
+feature/audience/    "Filter according to your audience?" + group checklist
 feature/home/        Game lobby
 feature/dilemma/     The Lesser Evil
 feature/yesorno/     Yes or No? Why?
 feature/ranking/     Rank them!
 feature/honest/      Are you really honest?
 feature/judge/       You're the judge and jury!
-feature/settings/    Theme + language
+feature/settings/    Theme + language + hidden groups
 build-logic/         Convention plugins (moralhazard.kmp.library / compose / feature)
 iosApp/              Hand-authored Xcode project
 scripts/             CI helpers + offline-check.sh for sandboxed agents

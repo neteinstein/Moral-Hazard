@@ -17,6 +17,18 @@ object SettingsStrings {
         en = "The games, the cards and the insults, in your language.",
         pt = "Os jogos, as cartas e os insultos, na tua língua.",
     )
+    val AudienceTitle = Localized(en = "Audience", pt = "Público")
+    val AudienceNothingHidden = Localized(
+        en = "Nothing is hidden: any card can come up, whoever it's about.",
+        pt = "Nada está escondido: qualquer carta pode sair, seja sobre quem for.",
+    )
+    val AudienceHidden = Localized(
+        en = "Cards about these groups stay out of every game until you close the app:",
+        pt = "As cartas sobre estes grupos ficam fora de todos os jogos até fechares a app:",
+    )
+    val AudienceChoose = Localized(en = "Choose groups to hide", pt = "Escolher grupos a esconder")
+    val AudienceChange = Localized(en = "Change", pt = "Alterar")
+    val AudienceShowAll = Localized(en = "Show all", pt = "Mostrar tudo")
     val FinePrint = Localized(en = "Fine print", pt = "Letras pequenas")
     val FinePrintBody = Localized(
         en = "Moral Hazard is a collection of dark-humour games. Every scenario is fiction. " +

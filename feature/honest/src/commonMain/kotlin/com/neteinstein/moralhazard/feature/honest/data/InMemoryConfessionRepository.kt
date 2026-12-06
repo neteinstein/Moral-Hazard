@@ -11,7 +11,9 @@ import com.neteinstein.moralhazard.feature.honest.domain.repository.ConfessionRe
  * typos corrected), English is translated in-repo. The room prompts and verdicts are original writing.
  */
 class InMemoryConfessionRepository : ConfessionRepository {
-    override fun confessions(): List<Confession> = CONFESSIONS
+    private val confessions = CONFESSIONS.map { it.copy(audience = CONFESSION_AUDIENCE[it.id].orEmpty()) }
+
+    override fun confessions(): List<Confession> = confessions
 
     override fun roomPrompts(): List<Localized> = ROOM_PROMPTS
 

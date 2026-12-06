@@ -1,7 +1,10 @@
 package com.neteinstein.moralhazard.feature.yesorno
 
+import com.neteinstein.moralhazard.core.audience.Audience
+import com.neteinstein.moralhazard.core.audience.SessionAudienceRepository
 import com.neteinstein.moralhazard.core.i18n.Localized
 import com.neteinstein.moralhazard.feature.yesorno.data.InMemoryQuestionRepository
+import com.neteinstein.moralhazard.feature.yesorno.data.QUESTION_AUDIENCE
 import com.neteinstein.moralhazard.feature.yesorno.domain.model.Question
 import com.neteinstein.moralhazard.feature.yesorno.domain.model.Response
 import com.neteinstein.moralhazard.feature.yesorno.domain.model.RoundLength
@@ -70,7 +73,7 @@ class YesOrNoTest {
 
     @Test
     fun dealsDistinctCardsUpToThePackSize() {
-        val deal = DealQuestionsUseCase(repository, Random(4))
+        val deal = DealQuestionsUseCase(repository, SessionAudienceRepository(), Random(4))
         val round = deal(size = 10)
         assertEquals(10, round.size)
         assertEquals(10, round.map { it.question.id }.toSet().size)
@@ -165,7 +168,41 @@ class YesOrNoTest {
         assertEquals(1, viewModel.state.value.index)
     }
 
-    private fun viewModel() = YesOrNoViewModel(DealQuestionsUseCase(repository, Random(0)), SummariseUseCase(repository))
+    private fun viewModel() = YesOrNoViewModel(
+        DealQuestionsUseCase(repository, SessionAudienceRepository(), Random(0)),
+        SummariseUseCase(repository)
+    )
 
     private fun text(s: String) = Localized(s)
+
+    // Audience
+
+    @Test
+    fun theRepositoryTagsCardsWithTheirAudience() {
+        val ids = repository.questions().map { it.id }.toSet()
+        assertTrue(ids.containsAll(QUESTION_AUDIENCE.keys), "unknown ids: ${QUESTION_AUDIENCE.keys - ids}")
+        assertTrue(QUESTION_AUDIENCE.values.none { it.isEmpty() })
+        assertEquals(setOf(Audience.Dwarfism), repository.questions().first { it.id == "question-61" }.audience)
+    }
+
+    @Test
+    fun cardsAboutHiddenGroupsAreNeverDealt() {
+        val audience = SessionAudienceRepository()
+        val deal = DealQuestionsUseCase(repository, audience, Random(6))
+        val total = repository.questions().size
+        assertEquals(total, deal.packSize)
+
+        audience.setHidden(setOf(Audience.Dwarfism))
+        val aboutDwarfism = repository.questions().count { Audience.Dwarfism in it.audience }
+        assertTrue(aboutDwarfism > 0)
+        assertEquals(total - aboutDwarfism, deal.packSize)
+        assertEquals(total - aboutDwarfism, deal(size = null).size)
+        assertTrue(deal(size = null).none { Audience.Dwarfism in it.question.audience })
+
+        audience.setHidden(Audience.entries.toSet())
+        assertTrue(deal(size = null).all { it.question.audience.isEmpty() })
+
+        audience.setHidden(emptySet())
+        assertEquals(total, deal.packSize)
+    }
 }

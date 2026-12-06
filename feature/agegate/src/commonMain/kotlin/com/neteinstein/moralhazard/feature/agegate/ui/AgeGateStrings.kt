@@ -16,6 +16,34 @@ object AgeGateStrings {
     val Adult = Localized(en = "Yes, I'm an adult", pt = "Sim, sou adulto")
     val NotAdult = Localized(en = "No, not yet", pt = "Não, ainda não")
 
+    val QuizKicker = Localized(en = "Prove it", pt = "Prova-o")
+    val QuizTitle = Localized(en = "What is this?", pt = "O que é isto?")
+    val QuizBody = Localized(
+        en = "Anyone over 18 has held one of these. Name one and you're in.",
+        pt = "Qualquer pessoa com mais de 18 anos já pegou num destes. Acerta num e entras.",
+    )
+    val MysteryObject = Localized(en = "A mystery object from the last century", pt = "Um objeto misterioso do século passado")
+
+    /** Shown after each wrong answer, more worried every time. */
+    val QuizMisses = listOf(
+        Localized(en = "No. Have another one.", pt = "Não. Toma lá outro."),
+        Localized(en = "Also no. This one is easier. Probably.", pt = "Também não. Este é mais fácil. Talvez."),
+        Localized(en = "Ask a parent. Quietly.", pt = "Pergunta a um pai. Baixinho."),
+        Localized(en = "Last one. No pressure.", pt = "Último. Sem pressão."),
+    )
+
+    val TooYoungTitle = Localized(en = "Too young?", pt = "Novo demais?")
+    val TooYoungBody = Localized(
+        en = "Five objects, five misses. Either you're younger than you said, or your parents threw everything out. Have another go with the same junk in a new order, or own up.",
+        pt = "Cinco objetos, cinco falhas. Ou és mais novo do que disseste, ou os teus pais deitaram tudo fora. Tenta outra vez com a mesma tralha noutra ordem, ou confessa.",
+    )
+    val TooYoungRetry = Localized(en = "Shuffle them and try again", pt = "Baralhar e tentar outra vez")
+    val TooYoungAdmit = Localized(en = "Fine, I'm under 18", pt = "Pronto, tenho menos de 18")
+
+    fun quizProgress(number: Int, total: Int) = Localized(en = "Object $number of $total", pt = "Objeto $number de $total")
+
+    fun quizMiss(misses: Int): Localized? = if (misses == 0) null else QuizMisses[(misses - 1).coerceAtMost(QuizMisses.lastIndex)]
+
     val MinorTitle = Localized(en = "A dilemma, just for you", pt = "Um dilema, só para ti")
     val MinorPrompt = Localized(
         en = "A minor wants into an app full of adult dilemmas. You are the minor. What's the fairest outcome?",

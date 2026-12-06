@@ -1,5 +1,7 @@
 package com.neteinstein.moralhazard.feature.judge.domain.model
 
+import com.neteinstein.moralhazard.core.audience.Audience
+import com.neteinstein.moralhazard.core.audience.AudienceTagged
 import com.neteinstein.moralhazard.core.i18n.Localized
 
 /** Which of a case's two rulings the player handed down. Neither is the "good" one. */
@@ -11,7 +13,9 @@ data class Case(
     val text: Localized,
     val first: Localized,
     val second: Localized,
-) {
+    /** The groups this card is about, for the session's audience filter. Set by the repository. */
+    override val audience: Set<Audience> = emptySet(),
+) : AudienceTagged {
     init {
         require(first != second) { "$id: the two rulings must differ" }
     }

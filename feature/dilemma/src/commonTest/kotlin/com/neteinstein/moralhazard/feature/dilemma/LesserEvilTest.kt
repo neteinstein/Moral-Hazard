@@ -1,6 +1,9 @@
 package com.neteinstein.moralhazard.feature.dilemma
 
+import com.neteinstein.moralhazard.core.audience.Audience
+import com.neteinstein.moralhazard.core.audience.SessionAudienceRepository
 import com.neteinstein.moralhazard.core.i18n.Localized
+import com.neteinstein.moralhazard.feature.dilemma.data.DILEMMA_AUDIENCE
 import com.neteinstein.moralhazard.feature.dilemma.data.InMemoryDilemmaRepository
 import com.neteinstein.moralhazard.feature.dilemma.domain.model.Answer
 import com.neteinstein.moralhazard.feature.dilemma.domain.model.Deck
@@ -30,7 +33,7 @@ class LesserEvilTest {
 
     @Test
     fun everyPackIsImported() {
-        val sizes = GetDeckSizesUseCase(repository)()
+        val sizes = GetDeckSizesUseCase(repository, SessionAudienceRepository())()
         assertEquals(50, sizes[Deck.Prejudice])
         // Moral #11 repeats prejudice #1, so it is only kept once.
         assertEquals(49, sizes[Deck.Moral])
@@ -98,7 +101,7 @@ class LesserEvilTest {
 
     @Test
     fun roundIsFilteredDistinctAndSized() {
-        val round = StartRoundUseCase(repository, Random(42))(setOf(Deck.Prejudice), size = 10)
+        val round = StartRoundUseCase(repository, SessionAudienceRepository(), Random(42))(setOf(Deck.Prejudice), size = 10)
         assertEquals(10, round.size)
         assertEquals(10, round.map { it.dilemma.id }.toSet().size)
         assertTrue(round.all { it.dilemma.deck == Deck.Prejudice })
@@ -107,19 +110,19 @@ class LesserEvilTest {
 
     @Test
     fun nullSizeDealsEverything() {
-        val round = StartRoundUseCase(repository, Random(1))(Deck.entries.toSet(), size = null)
+        val round = StartRoundUseCase(repository, SessionAudienceRepository(), Random(1))(Deck.entries.toSet(), size = null)
         assertEquals(repository.dilemmas().size, round.size)
     }
 
     @Test
     fun sizeIsCappedByTheDeck() {
-        assertEquals(49, StartRoundUseCase(repository, Random(1))(setOf(Deck.Moral), size = 500).size)
+        assertEquals(49, StartRoundUseCase(repository, SessionAudienceRepository(), Random(1))(setOf(Deck.Moral), size = 500).size)
     }
 
     @Test
     fun optionsAreShuffledNotChanged() {
         val original = repository.dilemmas().associateBy { it.id }
-        StartRoundUseCase(repository, Random(9))(Deck.entries.toSet(), size = null).forEach { card ->
+        StartRoundUseCase(repository, SessionAudienceRepository(), Random(9))(Deck.entries.toSet(), size = null).forEach { card ->
             assertEquals(original.getValue(card.dilemma.id).options.toSet(), card.dilemma.options.toSet())
         }
     }
@@ -127,8 +130,8 @@ class LesserEvilTest {
     @Test
     fun roundIsDeterministicForSeed() {
         assertEquals(
-            StartRoundUseCase(repository, Random(3))(Deck.entries.toSet(), size = 10),
-            StartRoundUseCase(repository, Random(3))(Deck.entries.toSet(), size = 10),
+            StartRoundUseCase(repository, SessionAudienceRepository(), Random(3))(Deck.entries.toSet(), size = 10),
+            StartRoundUseCase(repository, SessionAudienceRepository(), Random(3))(Deck.entries.toSet(), size = 10),
         )
     }
 
@@ -242,7 +245,11 @@ class LesserEvilTest {
     @Test
     fun plannedSizeFollowsDecksAndLength() {
         val viewModel =
-            LesserEvilViewModel(StartRoundUseCase(repository, Random(0)), DrawPortraitUseCase(repository), GetDeckSizesUseCase(repository))
+            LesserEvilViewModel(
+                StartRoundUseCase(repository, SessionAudienceRepository(), Random(0)),
+                DrawPortraitUseCase(repository),
+                GetDeckSizesUseCase(repository, SessionAudienceRepository())
+            )
         assertEquals(10, viewModel.state.value.plannedSize)
         viewModel.selectRoundLength(RoundLength.Everything)
         assertEquals(135, viewModel.state.value.plannedSize)
@@ -321,9 +328,9 @@ class LesserEvilTest {
     }
 
     private fun viewModel() = LesserEvilViewModel(
-        StartRoundUseCase(fixedRepository, Random(0)),
+        StartRoundUseCase(fixedRepository, SessionAudienceRepository(), Random(0)),
         DrawPortraitUseCase(fixedRepository),
-        GetDeckSizesUseCase(fixedRepository),
+        GetDeckSizesUseCase(fixedRepository, SessionAudienceRepository()),
     )
 
     private fun text(value: String) = Localized(value)
@@ -348,5 +355,37 @@ class LesserEvilTest {
         override fun reflections(deck: Deck) = listOf(text("think"))
 
         override fun verdicts() = repository.verdicts()
+    }
+
+    // Audience
+
+    @Test
+    fun theRepositoryTagsDilemmasWithTheirAudience() {
+        val ids = repository.dilemmas().map { it.id }.toSet()
+        assertTrue(ids.containsAll(DILEMMA_AUDIENCE.keys), "unknown ids: ${DILEMMA_AUDIENCE.keys - ids}")
+        assertTrue(DILEMMA_AUDIENCE.values.none { it.isEmpty() })
+        assertEquals(setOf(Audience.Roma), repository.dilemmas().first { it.id == "prejudice-20" }.audience)
+    }
+
+    @Test
+    fun dilemmasAboutHiddenGroupsAreNeverDealtNorCounted() {
+        val audience = SessionAudienceRepository()
+        val start = StartRoundUseCase(repository, audience, Random(6))
+        val sizes = GetDeckSizesUseCase(repository, audience)
+        val all = sizes()
+
+        audience.setHidden(setOf(Audience.Roma, Audience.Obesity))
+        val hidden = repository.dilemmas().filter { it.audience.any { group -> group in audience.hidden.value } }
+        assertTrue(hidden.isNotEmpty())
+        val round = start(Deck.entries.toSet(), size = null)
+        assertEquals(repository.dilemmas().size - hidden.size, round.size)
+        assertTrue(round.none { card -> card.dilemma.audience.any { it == Audience.Roma || it == Audience.Obesity } })
+        Deck.entries.forEach { deck ->
+            assertEquals(all.getValue(deck) - hidden.count { it.deck == deck }, sizes().getValue(deck), deck.name)
+        }
+
+        audience.setHidden(Audience.entries.toSet())
+        assertTrue(start(Deck.entries.toSet(), size = null).all { it.dilemma.audience.isEmpty() })
+        assertEquals(Deck.entries.toSet(), sizes().keys)
     }
 }

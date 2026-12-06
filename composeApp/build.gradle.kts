@@ -19,8 +19,10 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.core.audience)
             implementation(projects.core.designsystem)
             implementation(projects.feature.agegate)
+            implementation(projects.feature.audience)
             implementation(projects.feature.home)
             implementation(projects.feature.dilemma)
             implementation(projects.feature.yesorno)

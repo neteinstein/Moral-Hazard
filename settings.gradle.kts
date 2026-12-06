@@ -37,11 +37,13 @@ include(":androidApp")
 include(":composeApp")
 
 // Shared core
+include(":core:audience")
 include(":core:designsystem")
 include(":core:i18n")
 
 // One module per feature
 include(":feature:agegate")
+include(":feature:audience")
 include(":feature:home")
 include(":feature:dilemma")
 include(":feature:yesorno")

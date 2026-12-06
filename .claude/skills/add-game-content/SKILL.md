@@ -17,6 +17,8 @@ Copy lives in code, in **English and Portuguese** (`Localized(en = ..., pt = ...
 | Are you really honest? confessions, room prompts, verdicts | `feature/honest/src/commonMain/.../data/InMemoryConfessionRepository.kt` |
 | You're the judge and jury! cases, aftermaths, verdicts | `feature/judge/src/commonMain/.../data/InMemoryCaseRepository.kt` |
 | Age gate copy | `feature/agegate/src/commonMain/.../ui/AgeGateStrings.kt` |
+| Age gate quiz (objects, answers, decoys) | `feature/agegate/src/commonMain/.../data/InMemoryRetroQuizRepository.kt` |
+| Groups each card is about (audience filter) | `feature/<game>/src/commonMain/.../data/*Audience.kt` |
 
 ## Rules
 
@@ -35,6 +37,10 @@ Copy lives in code, in **English and Portuguese** (`Localized(en = ..., pt = ...
   - The other games' tests pin their card ids (`question-61..128`, `ranking-179..194`, `confession-195..232`,
     `case-233..272`): update the ranges when you add cards. Rankings have 3..8 distinct items; yes/no cards
     have 0 (open) or 2..4 answers; judge cases have two different rulings.
+- **Tag every new card about a specific group of people** in its game's `data/*Audience.kt` (card id ->
+  `setOf(Audience...)`), so the audience filter can hide it. `composeApp`'s `AudienceTagsTest` fails when a
+  card's English text mentions a group by keyword without the tag. A new group goes in `core/audience`'s
+  `Audience` (both languages) and gets keywords in that test.
 - **Dilemma tone**: the dilemmas come from the author's packs and keep their themes (see AGENTS.md
   "Content"); translate faithfully and don't soften them. No "right answer" in the copy.
 - **Original copy tone** (lobby, verdicts, reflections): dark and absurd, aimed at the player, bureaucracy
@@ -45,5 +51,6 @@ Copy lives in code, in **English and Portuguese** (`Localized(en = ..., pt = ...
 
 ## Verify
 
-`./gradlew :feature:<module>:testAndroidHostTest` (or `scripts/offline-check.sh` in a sandbox).
+`./gradlew :feature:<module>:testAndroidHostTest :composeApp:testAndroidHostTest` (or
+`scripts/offline-check.sh` in a sandbox).
 Commit as `feat(<module>): add N <things>`.

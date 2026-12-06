@@ -8,15 +8,23 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -25,7 +33,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -39,9 +49,11 @@ import com.neteinstein.moralhazard.core.designsystem.ui.components.popIn
 import com.neteinstein.moralhazard.core.designsystem.ui.components.pressScale
 import com.neteinstein.moralhazard.core.designsystem.ui.components.wiggle
 import com.neteinstein.moralhazard.core.designsystem.ui.i18n.text
+import com.neteinstein.moralhazard.core.designsystem.ui.theme.KickerTextStyle
 import com.neteinstein.moralhazard.core.designsystem.ui.theme.MhTheme
 import com.neteinstein.moralhazard.feature.agegate.domain.model.Dodge
 import com.neteinstein.moralhazard.feature.agegate.domain.model.MinorOption
+import com.neteinstein.moralhazard.feature.agegate.domain.model.RetroObject
 import com.neteinstein.moralhazard.feature.agegate.domain.model.SHRINK_STEPS
 import com.neteinstein.moralhazard.feature.agegate.ui.AgeGateStrings
 import com.neteinstein.moralhazard.feature.agegate.ui.screens.AgeGateUiState
@@ -60,6 +72,83 @@ internal fun AskStep(onAdult: () -> Unit, onNotAdult: () -> Unit) {
         Text(AgeGateStrings.Question.text(), style = MaterialTheme.typography.titleLarge)
         PrimaryAction(AgeGateStrings.Adult.text(), onClick = onAdult)
         SecondaryAction(AgeGateStrings.NotAdult.text(), onClick = onNotAdult)
+    }
+}
+
+@Composable
+internal fun QuizStep(state: AgeGateUiState, onAnswer: (Int) -> Unit) {
+    StepColumn {
+        SectionLabel(AgeGateStrings.QuizKicker.text(), color = MhTheme.accents.orange)
+        Text(AgeGateStrings.QuizTitle.text(), style = MaterialTheme.typography.headlineLarge)
+        AnimatedContent(
+            targetState = AgeGateStrings.quizMiss(state.misses) ?: AgeGateStrings.QuizBody,
+            transitionSpec = { (slideInVertically { it } + fadeIn()) togetherWith (slideOutVertically { -it } + fadeOut()) },
+            label = "miss",
+        ) { line ->
+            Text(
+                line.text(),
+                style = if (state.misses == 0) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.titleMedium,
+                color = if (state.misses == 0) MaterialTheme.colorScheme.onSurfaceVariant else MhTheme.accents.orange,
+                modifier = Modifier.wiggle(state.misses),
+            )
+        }
+        AnimatedContent(
+            targetState = state.quizIndex,
+            transitionSpec = { (slideInHorizontally { it } + fadeIn()) togetherWith (slideOutHorizontally { -it } + fadeOut()) },
+            label = "object",
+        ) { index ->
+            val question = state.quiz.getOrNull(index)
+            if (question != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Text(
+                        AgeGateStrings.quizProgress(index + 1, state.quiz.size).text().uppercase(),
+                        style = KickerTextStyle,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(196.dp)
+                            .clip(MaterialTheme.shapes.large)
+                            .background(MaterialTheme.colorScheme.surfaceContainer)
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        RetroDrawing(
+                            item = question.item,
+                            colors = RetroInk(body = question.item.accent(), ink = Color.Black, paper = Color.White),
+                            description = AgeGateStrings.MysteryObject.text(),
+                            modifier = Modifier.size(176.dp).popIn(index),
+                        )
+                    }
+                    question.answers.forEachIndexed { answer, text -> OptionButton(text.text(), onClick = { onAnswer(answer) }) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RetroObject.accent(): Color = when (this) {
+    RetroObject.FloppyDisk -> MhTheme.accents.blue
+    RetroObject.Cassette -> MhTheme.accents.orange
+    RetroObject.Walkman -> MhTheme.accents.teal
+    RetroObject.RotaryPhone -> MhTheme.accents.red
+    RetroObject.VhsTape -> MhTheme.accents.violet
+}
+
+@Composable
+internal fun TooYoungStep(onRetry: () -> Unit, onAdmit: () -> Unit) {
+    StepColumn {
+        Stamp("?!", MhTheme.accents.orange, Modifier.align(Alignment.CenterHorizontally))
+        Text(AgeGateStrings.TooYoungTitle.text(), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.popIn(Unit))
+        Text(
+            AgeGateStrings.TooYoungBody.text(),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        PrimaryAction(AgeGateStrings.TooYoungRetry.text(), onClick = onRetry)
+        SecondaryAction(AgeGateStrings.TooYoungAdmit.text(), onClick = onAdmit)
     }
 }
 

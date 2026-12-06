@@ -1,26 +1,35 @@
 package com.neteinstein.moralhazard.feature.ranking.domain.usecase
 
+import com.neteinstein.moralhazard.core.audience.AudienceRepository
+import com.neteinstein.moralhazard.core.audience.visibleTo
 import com.neteinstein.moralhazard.feature.ranking.domain.model.DealtRanking
 import com.neteinstein.moralhazard.feature.ranking.domain.model.RankingResult
 import com.neteinstein.moralhazard.feature.ranking.domain.model.Summary
 import com.neteinstein.moralhazard.feature.ranking.domain.repository.RankingRepository
 import kotlin.random.Random
 
-/** Deals a shuffled round of distinct cards, each with its items shuffled too. */
+/**
+ * Deals a shuffled round of distinct cards, each with its items shuffled too, leaving out the ones about
+ * groups hidden this session.
+ */
 class DealRankingsUseCase(
     private val repository: RankingRepository,
+    private val audience: AudienceRepository,
     private val random: Random,
 ) {
-    val packSize: Int get() = repository.rankings().size
+    /** How many cards the pack holds once the hidden groups' cards are left out. */
+    val packSize: Int get() = visible().size
 
     /** @param size how many cards to deal; null deals every card. */
     operator fun invoke(size: Int?): List<DealtRanking> {
-        val pool = repository.rankings().shuffled(random)
+        val pool = visible().shuffled(random)
         val prompts = repository.justifyPrompts()
         return pool.take(size ?: pool.size).map { ranking ->
             DealtRanking(ranking, ranking.items.indices.shuffled(random), prompts.random(random))
         }
     }
+
+    private fun visible() = repository.rankings().visibleTo(audience.hidden.value)
 }
 
 /** Turns a round's rankings into a summary: how much of what you were dealt you bothered to change. */

@@ -1,6 +1,9 @@
 package com.neteinstein.moralhazard.feature.judge
 
+import com.neteinstein.moralhazard.core.audience.Audience
+import com.neteinstein.moralhazard.core.audience.SessionAudienceRepository
 import com.neteinstein.moralhazard.core.i18n.Localized
+import com.neteinstein.moralhazard.feature.judge.data.CASE_AUDIENCE
 import com.neteinstein.moralhazard.feature.judge.data.InMemoryCaseRepository
 import com.neteinstein.moralhazard.feature.judge.domain.model.Case
 import com.neteinstein.moralhazard.feature.judge.domain.model.RoundLength
@@ -52,7 +55,7 @@ class JudgeTest {
 
     @Test
     fun dealsDistinctCases() {
-        val deal = DealCasesUseCase(repository, Random(8))
+        val deal = DealCasesUseCase(repository, SessionAudienceRepository(), Random(8))
         val round = deal(size = 10)
         assertEquals(10, round.map { it.case.id }.toSet().size)
         assertTrue(round.all { it.aftermath in repository.aftermaths() })
@@ -78,7 +81,7 @@ class JudgeTest {
 
     @Test
     fun viewModelRunsADocket() {
-        val viewModel = JudgeViewModel(DealCasesUseCase(repository, Random(0)), summarise)
+        val viewModel = JudgeViewModel(DealCasesUseCase(repository, SessionAudienceRepository(), Random(0)), summarise)
         assertEquals(10, viewModel.state.value.plannedSize)
         viewModel.selectRoundLength(RoundLength.Short)
         viewModel.start()
@@ -96,5 +99,36 @@ class JudgeTest {
         assertEquals(copy.firmHand, assertNotNull(state.summary).verdict)
         viewModel.backToSetup()
         assertEquals(RoundLength.Short, viewModel.state.value.roundLength)
+    }
+
+    // Audience
+
+    @Test
+    fun theRepositoryTagsCardsWithTheirAudience() {
+        val ids = repository.cases().map { it.id }.toSet()
+        assertTrue(ids.containsAll(CASE_AUDIENCE.keys), "unknown ids: ${CASE_AUDIENCE.keys - ids}")
+        assertTrue(CASE_AUDIENCE.values.none { it.isEmpty() })
+        assertEquals(setOf(Audience.Dwarfism), repository.cases().first { it.id == "case-236" }.audience)
+    }
+
+    @Test
+    fun cardsAboutHiddenGroupsAreNeverDealt() {
+        val audience = SessionAudienceRepository()
+        val deal = DealCasesUseCase(repository, audience, Random(6))
+        val total = repository.cases().size
+        assertEquals(total, deal.packSize)
+
+        audience.setHidden(setOf(Audience.Dwarfism))
+        val aboutDwarfism = repository.cases().count { Audience.Dwarfism in it.audience }
+        assertTrue(aboutDwarfism > 0)
+        assertEquals(total - aboutDwarfism, deal.packSize)
+        assertEquals(total - aboutDwarfism, deal(size = null).size)
+        assertTrue(deal(size = null).none { Audience.Dwarfism in it.case.audience })
+
+        audience.setHidden(Audience.entries.toSet())
+        assertTrue(deal(size = null).all { it.case.audience.isEmpty() })
+
+        audience.setHidden(emptySet())
+        assertEquals(total, deal.packSize)
     }
 }

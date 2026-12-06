@@ -1,5 +1,7 @@
 package com.neteinstein.moralhazard.feature.ranking.domain.model
 
+import com.neteinstein.moralhazard.core.audience.Audience
+import com.neteinstein.moralhazard.core.audience.AudienceTagged
 import com.neteinstein.moralhazard.core.i18n.Localized
 
 /**
@@ -12,7 +14,9 @@ data class Ranking(
     val top: Localized,
     val bottom: Localized,
     val items: List<Localized>,
-) {
+    /** The groups this card is about, for the session's audience filter. Set by the repository. */
+    override val audience: Set<Audience> = emptySet(),
+) : AudienceTagged {
     init {
         require(items.size in MIN_ITEMS..MAX_ITEMS) { "$id: needs $MIN_ITEMS..$MAX_ITEMS items" }
         require(items.toSet().size == items.size) { "$id: items must be distinct" }
