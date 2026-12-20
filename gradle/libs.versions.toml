@@ -10,8 +10,8 @@ android-minSdk = "32"
 
 # Build tooling
 agp = "9.4.1"
-kotlin = "2.4.21"
-compose-multiplatform = "1.12.2"
+kotlin = "2.5.0"
+compose-multiplatform = "1.13.0"
 kover = "0.9.11"
 ktlint-gradle = "14.2.0"
 ktlint = "1.8.0"
@@ -19,7 +19,7 @@ google-services = "4.6.0"
 firebase-crashlytics-plugin = "3.0.8"
 
 # Compose Multiplatform libraries (JetBrains-published)
-compose-material3 = "1.9.0"
+compose-material3 = "1.13.0"
 jetbrains-lifecycle = "2.11.0"
 jetbrains-navigation3 = "1.2.0"
 
